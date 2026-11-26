@@ -61,3 +61,7 @@ Test suite terisolasi ke database SQLite sementara melalui `aps/scraper/tests/co
 ```bash
 python -m pytest aps/scraper/tests -v
 ```
+
+## Deploy ke Server (aaPanel)
+
+Panduan lengkap instalasi, import SQL, Reverse Proxy Nginx, dan update aman (`git pull`) di server Linux aaPanel tersedia di [PANDUAN_DEPLOY_AAPANEL.md](./PANDUAN_DEPLOY_AAPANEL.md).

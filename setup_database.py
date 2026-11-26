@@ -22,7 +22,7 @@ from sqlalchemy import select
 
 
 def ensure_mysql_database_exists() -> None:
-    """Create MySQL schema `scraping_aps` if it does not exist yet."""
+    """Verify or create MySQL database cleanly (compatible with aaPanel non-root DB users)."""
     if not settings.database_url.startswith("mysql"):
         return
     import pymysql
@@ -30,11 +30,35 @@ def ensure_mysql_database_exists() -> None:
     clean_url = settings.database_url.replace("mysql+aiomysql://", "mysql://").replace("mysql+pymysql://", "mysql://")
     parsed = urlparse(clean_url)
     db_name = (parsed.path or "/scraping_aps").lstrip("/") or "scraping_aps"
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or 3306
+    user = parsed.username or "root"
+    password = parsed.password or ""
+
+    # 1. Try connecting directly to the target database (works with restricted aaPanel DB users)
+    try:
+        conn = pymysql.connect(
+            host=host,
+            port=port,
+            user=user,
+            password=password,
+            database=db_name,
+            charset="utf8mb4",
+        )
+        conn.close()
+        print(f"[OK] Koneksi ke database MySQL `{db_name}` berhasil.")
+        return
+    except pymysql.err.OperationalError as exc:
+        # 1049 = Unknown database; anything else should raise
+        if exc.args and exc.args[0] != 1049:
+            raise
+
+    # 2. Fallback: create database if user has privilege (local Laragon / root)
     conn = pymysql.connect(
-        host=parsed.hostname or "127.0.0.1",
-        port=parsed.port or 3306,
-        user=parsed.username or "root",
-        password=parsed.password or "",
+        host=host,
+        port=port,
+        user=user,
+        password=password,
         charset="utf8mb4",
     )
     try:
