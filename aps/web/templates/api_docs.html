@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}REST API & ERP Docs - APS Intelligence{% endblock %}
+{% block header_title %}Integrasi RESTful API & ERP Docs{% endblock %}
+{% block header_subtitle %}Dokumentasi kontrak JSON endpoint untuk sistem internal & ERP PT. MAKA{% endblock %}
+{% block csv_context_name %}Data API{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 space-y-5">
+    <div class="pb-4 border-b border-slate-100">
+      <h3 class="text-base font-bold text-slate-900">Integrasi RESTful API & ERP PT. MAKA (PRD 09)</h3>
+      <p class="text-xs text-slate-500 mt-0.5">Sistem ERP dapat menarik data harga terbaru secara terprogram via HTTPS REST JSON.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div class="p-4 rounded-xl bg-slate-900 text-slate-100 space-y-2 text-xs font-mono">
+        <div class="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2">
+          <span>HEADER AUTENTIKASI RESMI</span>
+          <span class="text-emerald-400">TLS 1.3 / HTTPS</span>
+        </div>
+        <p>X-API-Key: aps_live_dev_test_key_1234567890abcdef</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">GET</span>
+            <span class="font-mono text-slate-800">/api/v1/results</span>
+          </div>
+          <p class="text-slate-600 text-[11px]">Mengambil feed data harga terbaru lengkap dengan 7 pilar intelijen pasar.</p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">GET</span>
+            <span class="font-mono text-slate-800">/api/v1/watch-items</span>
+          </div>
+          <p class="text-slate-600 text-[11px]">Mengambil daftar seluruh produk pantauan yang sedang aktif dan harga terkininya.</p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">POST</span>
+            <span class="font-mono text-slate-800">/api/v1/scrape/bulk</span>
+          </div>
+          <p class="text-slate-600 text-[11px]">Pencarian harga pasar instan live tanpa mendaftarkan URL produk.</p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold text-[10px]">POST</span>
+            <span class="font-mono text-slate-800">/api/v1/product/detail</span>
+          </div>
+          <p class="text-slate-600 text-[11px]">Mengambil 7 pilar detail produk: varian, stok, spesifikasi, dan ulasan rating bintang.</p>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center space-x-3">
+        <a href="/docs" target="_blank" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+          <i class="fa-solid fa-code mr-1.5"></i> Buka Swagger OpenAPI Docs (/docs)
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

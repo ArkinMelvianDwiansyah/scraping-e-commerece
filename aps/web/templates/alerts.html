@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Pusat Peringatan &amp; Alert - APS Intelligence{% endblock %}
+{% block header_title %}Pusat Peringatan &amp; Alert{% endblock %}
+{% block header_subtitle %}Deteksi otomatis undercut margin, penurunan harga pasar, dan peluang stok habis{% endblock %}
+{% block csv_context_name %}Daftar Peringatan Harga{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- TOP SUMMARY CARDS -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Alert Kritis (Undercut)</p>
+        <h3 id="stat-critical-count" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Di bawah batas aman margin kita</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Peringatan Pasar</p>
+        <h3 id="stat-warning-count" class="text-2xl font-bold text-amber-600 mt-1">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Pergerakan harga agresif</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-arrow-trend-down"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Telah Ditinjau (Selesai)</p>
+        <h3 id="stat-ack-count" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Tindakan telah diambil</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-check-double"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR & TABS -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row items-center justify-between gap-3">
+    <!-- Filter Tabs -->
+    <div class="flex items-center space-x-1.5 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+      <button onclick="setAlertTab('all')" id="tab-all" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">
+        Semua
+      </button>
+      <button onclick="setAlertTab('unread')" id="tab-unread" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+        Belum Ditinjau
+      </button>
+      <button onclick="setAlertTab('critical')" id="tab-critical" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+        Kritis
+      </button>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center space-x-2">
+      <button onclick="triggerAlertEvaluation()" id="btn-eval-alerts" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold shadow-sm transition flex items-center">
+        <i class="fa-solid fa-bolt mr-1.5"></i> Evaluasi Alert Sekarang
+      </button>
+      <button onclick="loadAlerts()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition">
+        <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- ALERT FEED CONTAINER -->
+  <div class="space-y-3" id="alerts-container">
+    <div class="p-8 bg-white rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">
+      <i class="fa-solid fa-spinner fa-spin mr-1.5 text-base"></i> Memuat daftar peringatan harga...
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/alerts.js"></script>
+{% endblock %}

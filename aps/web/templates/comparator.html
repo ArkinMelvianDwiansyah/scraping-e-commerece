@@ -1,0 +1,607 @@
+{% extends "base.html" %}
+
+{% block title %}Pencarian Keyword & Riset Pasar - APS Intelligence{% endblock %}
+{% block header_title %}Pencarian Keyword (Komparasi Pasar & Riset){% endblock %}
+{% block header_subtitle %}Eksplorasi multi-kriteria pasar Tokopedia & Shopee secara real-time dengan filter cerdas & normalisasi satuan{% endblock %}
+{% block csv_context_name %}Hasil Riset Komparasi{% endblock %}
+{% block csv_export_url %}javascript:downloadCurrentTableCSV(){% endblock %}
+{% block top_csv_url %}javascript:downloadCurrentTableCSV(){% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- TOP STATUS & CONTROLS BAR -->
+  <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-3 rounded-2xl border border-slate-200/80 shadow-xs">
+    <div class="flex items-center space-x-3 text-xs">
+      <span class="text-slate-400 font-medium">Status Platform:</span>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Tokopedia (Live Bebas Akses)
+      </span>
+      <span id="pill-shopee-comparator" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span> Shopee (Standby)
+      </span>
+    </div>
+    
+    <div class="flex items-center space-x-3 text-xs">
+      <span class="text-slate-500 font-medium">
+        <i class="fa-solid fa-gauge-high text-indigo-500 mr-1"></i> Kuota Riset Hari Ini: <strong class="text-slate-800">48 / 50</strong>
+      </span>
+      <button onclick="openShopeeCookieModal()" class="text-[11px] text-amber-800 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200 font-semibold transition">
+        <i class="fa-solid fa-key mr-1"></i> Set Cookie Shopee
+      </button>
+    </div>
+  </div>
+
+  <!-- 2-COLUMN MAIN RESEARCH SUITE (PRD 11.6 LAYOUT) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    
+    <!-- LEFT COLUMN: INTERACTIVE FILTER SUITE (8 COLS) -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-6">
+      
+      <!-- Card Title -->
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-sliders text-emerald-600 mr-2"></i> Konfigurasi Parameter & Filter Pasar
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Tentukan kata kunci, filter kata negatif, batas harga, dan segmentasi seller kompetitor.</p>
+        </div>
+        <button type="button" onclick="resetAllFilters()" class="text-xs text-slate-400 hover:text-slate-700 font-medium transition flex items-center">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+        </button>
+      </div>
+
+      <form id="comparator-form" onsubmit="handleFullSearch(event)" class="space-y-6">
+        
+        <!-- BLOK 1: KATA KUNCI & FILTER KATA -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center">
+              <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 inline-flex items-center justify-center text-[10px] mr-1.5 font-bold">1</span>
+              Kata Kunci Utama & Filter Kata
+            </h4>
+            <span class="text-[11px] text-slate-400">Wajib diisi</span>
+          </div>
+
+          <!-- Input Kata Kunci Utama -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Kunci / Nama Barang</label>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="full-search-query" required placeholder="Contoh: Beras Ramos, Minyak Bimoli 2L, Kopi Arabika, Gula Pasir 1kg..." 
+                     oninput="updateConfigSummary()"
+                     class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:ring-2 focus:ring-slate-900 focus:outline-none font-medium">
+            </div>
+            
+            <!-- Quick Suggestion Chips -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs mt-2">
+              <span class="text-slate-400 font-medium text-[11px]">Saran cepat:</span>
+              <button type="button" onclick="setSearchChip('Beras 5kg')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11px] font-medium transition">🌾 Beras 5kg</button>
+              <button type="button" onclick="setSearchChip('Minyak Goreng 2L')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11px] font-medium transition">🍳 Minyak 2L</button>
+              <button type="button" onclick="setSearchChip('Kopi Arabika 250g')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11px] font-medium transition">☕ Kopi 250g</button>
+              <button type="button" onclick="setSearchChip('Telur Ayam 1kg')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11px] font-medium transition">🥚 Telur 1kg</button>
+              <button type="button" onclick="setSearchChip('Gula Pasir 1kg')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11px] font-medium transition">🧂 Gula 1kg</button>
+            </div>
+          </div>
+
+          <!-- Kata Wajib & Kecualikan Kata (Grid 2 Kolom) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            
+            <!-- KATA WAJIB (MUST INCLUDE) -->
+            <div class="p-3.5 rounded-xl border border-emerald-100 bg-emerald-50/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Kata Wajib (Harus Ada)
+                </label>
+                <span class="text-[10px] text-emerald-600 font-medium">Judul wajib memuat</span>
+              </div>
+              <div class="flex space-x-1.5">
+                <input type="text" id="must-include-input" placeholder="Ketik lalu Enter (mis: 2 liter)..." 
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();addMustChip();}"
+                       class="flex-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 text-xs bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                <button type="button" onclick="addMustChip()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+              <!-- Chip Container -->
+              <div id="must-chips-container" class="flex flex-wrap gap-1.5 min-h-[26px]"></div>
+              <!-- Quick Suggestions -->
+              <div class="text-[10px] text-emerald-700 flex flex-wrap gap-1 items-center">
+                <span class="text-slate-400">Contoh:</span>
+                <span onclick="addDirectMust('250g')" class="cursor-pointer hover:underline font-mono">+ 250g</span>
+                <span onclick="addDirectMust('2 liter')" class="cursor-pointer hover:underline font-mono">+ 2 liter</span>
+                <span onclick="addDirectMust('pouch')" class="cursor-pointer hover:underline font-mono">+ pouch</span>
+                <span onclick="addDirectMust('5kg')" class="cursor-pointer hover:underline font-mono">+ 5kg</span>
+              </div>
+            </div>
+
+            <!-- KECUALIKAN KATA (EXCLUDE / NEGATIVE WORDS) -->
+            <div class="p-3.5 rounded-xl border border-rose-100 bg-rose-50/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold text-rose-800 uppercase tracking-wider flex items-center">
+                  <i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> Kecualikan Kata (Buang)
+                </label>
+                <span class="text-[10px] text-rose-600 font-medium">Buang kata negatif</span>
+              </div>
+              <div class="flex space-x-1.5">
+                <input type="text" id="exclude-words-input" placeholder="Ketik lalu Enter (mis: sachet)..." 
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();addExcludeChip();}"
+                       class="flex-1 px-2.5 py-1.5 rounded-lg border border-rose-200 text-xs bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-rose-500">
+                <button type="button" onclick="addExcludeChip()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+              <!-- Chip Container -->
+              <div id="exclude-chips-container" class="flex flex-wrap gap-1.5 min-h-[26px]"></div>
+              <!-- Quick Suggestions -->
+              <div class="text-[10px] text-rose-700 flex flex-wrap gap-1 items-center">
+                <span class="text-slate-400">Contoh:</span>
+                <span onclick="addDirectExclude('sachet')" class="cursor-pointer hover:underline font-mono">+ sachet</span>
+                <span onclick="addDirectExclude('bundle')" class="cursor-pointer hover:underline font-mono">+ bundle</span>
+                <span onclick="addDirectExclude('paket')" class="cursor-pointer hover:underline font-mono">+ paket</span>
+                <span onclick="addDirectExclude('mainan')" class="cursor-pointer hover:underline font-mono">+ mainan</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- BLOK 2: PARAMETER PASAR & KUALITAS E-COMMERCE -->
+        <div class="space-y-4 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center">
+              <span class="w-5 h-5 rounded-md bg-indigo-100 text-indigo-800 inline-flex items-center justify-center text-[10px] mr-1.5 font-bold">2</span>
+              Parameter E-Commerce & Batasan Kualitas
+            </h4>
+            <span class="text-[11px] text-slate-400">Segmentasi Pasar</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            
+            <!-- Platform Marketplace -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Platform Target</label>
+              <div class="space-y-1.5">
+                <label class="flex items-center space-x-2 p-2 rounded-lg border border-emerald-200 bg-emerald-50/50 cursor-pointer text-xs font-semibold text-emerald-800">
+                  <input type="checkbox" id="chk-tokopedia" checked onchange="updateConfigSummary()" class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
+                  <span>Tokopedia (Bebas Akses)</span>
+                </label>
+                <label class="flex items-center space-x-2 p-2 rounded-lg border border-amber-200 bg-amber-50/50 cursor-pointer text-xs font-semibold text-amber-800">
+                  <input type="checkbox" id="chk-shopee" onchange="updateConfigSummary()" class="rounded text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                  <span>Shopee Indonesia</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Urutan Pengambilan (Sort by) -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Urutan Pengambilan (Sort)</label>
+              <select id="filter-sort-by" onchange="updateConfigSummary()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800 font-semibold focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                <option value="relevance" selected>🎯 Paling Sesuai (Relevansi)</option>
+                <option value="best_seller">🔥 Terlaris (Paling Laku)</option>
+                <option value="price_low">🏷️ Harga Terendah</option>
+                <option value="price_high">💎 Harga Tertinggi</option>
+                <option value="rating">⭐ Rating Tertinggi</option>
+              </select>
+              <p class="text-[10px] text-slate-400 mt-1">Menentukan listing mana yang terambil duluan</p>
+            </div>
+
+            <!-- Jumlah Data yang Ditarik -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kedalaman Data (Limit)</label>
+              <select id="full-search-limit" onchange="updateConfigSummary()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800 font-semibold focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                <option value="10">10 Data (Super Cepat ~1s)</option>
+                <option value="20">20 Data</option>
+                <option value="30" selected>30 Data (Standar Rekomendasi)</option>
+                <option value="50">50 Data</option>
+                <option value="100">100 Data (Analisa Dalam)</option>
+                <option value="200">200 Data (Massal)</option>
+                <option value="500">500 Data (Maksimal Pasar)</option>
+              </select>
+              <p class="text-[10px] text-slate-400 mt-1">Jumlah listing unik yang dikumpulkan</p>
+            </div>
+
+          </div>
+
+          <!-- Filter Lanjutan: Rentang Harga, Satuan, Lokasi, Rating -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+            
+            <!-- Rentang Harga Min -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Harga Min (Rp)</label>
+              <input type="number" id="filter-min-price" placeholder="Contoh: 15000" oninput="updateConfigSummary()"
+                     class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:ring-1 focus:ring-slate-900 focus:outline-none font-medium">
+            </div>
+
+            <!-- Rentang Harga Max -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Harga Max (Rp)</label>
+              <input type="number" id="filter-max-price" placeholder="Contoh: 200000" oninput="updateConfigSummary()"
+                     class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:ring-1 focus:ring-slate-900 focus:outline-none font-medium">
+            </div>
+
+            <!-- Satuan Unit Target -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Target Satuan</label>
+              <select id="filter-target-unit" onchange="updateConfigSummary()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-800 font-semibold focus:outline-none">
+                <option value="ALL" selected>Semua Satuan</option>
+                <option value="KG">⚖️ Kilogram (KG)</option>
+                <option value="LITER">🧴 Liter (L)</option>
+                <option value="PCS">📦 Pcs / Bungkus</option>
+                <option value="GRAM">⚖️ Kemasan Gram (&lt; 1 KG, misal 250g)</option>
+              </select>
+            </div>
+
+            <!-- Lokasi Wilayah Toko -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Wilayah Seller</label>
+              <select id="filter-store-city" onchange="updateConfigSummary()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-800 font-semibold focus:outline-none">
+                <option value="ALL" selected>Semua Wilayah</option>
+                <option value="Jakarta">Jabodetabek</option>
+                <option value="Surabaya">Surabaya / Jatim</option>
+                <option value="Bandung">Bandung / Jabar</option>
+                <option value="Semarang">Semarang / Jateng</option>
+                <option value="Medan">Medan / Sumatra</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Toggles: Sachet, Diskon, Stok -->
+          <div class="flex flex-wrap items-center gap-4 pt-2 text-xs">
+            <label class="flex items-center space-x-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="chk-hide-sachet" checked onchange="updateConfigSummary()" class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
+              <span>Sembunyikan Sachet / Kemasan Mini Eceran</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="chk-only-discount" onchange="updateConfigSummary()" class="rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5">
+              <span>Hanya Produk Diskon / Promo</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" id="chk-only-instock" checked onchange="updateConfigSummary()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+              <span>Hanya Stok Tersedia</span>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- BLOK 3: KOMPARASI SKU INTERNAL & SIMPAN RISET -->
+        <div class="space-y-3 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center">
+              <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-800 inline-flex items-center justify-center text-[10px] mr-1.5 font-bold">3</span>
+              Bandingkan dengan Produk Kita & Simpan Sesi
+            </h4>
+            <span class="text-[11px] text-blue-600 font-medium">Fitur Sales Cerdas</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Bandingkan dengan Produk Kita -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Bandingkan Posisi Harga Kita (SKU MAKA)</label>
+              <select id="compare-own-product" onchange="updateConfigSummary()" class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/30 text-xs text-slate-900 font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="">-- Tidak Membandingkan (Riset Bebas) --</option>
+                {% for op in own_products %}
+                <option value="{{ op.id }}">
+                  [{{ op.sku }}] {{ op.name }} (Target: Rp {{ "{:,.0f}".format(op.target_price)|replace(",", ".") }})
+                </option>
+                {% endfor %}
+              </select>
+              <p class="text-[10px] text-slate-400 mt-1">Otomatis menghitung persentil dan selisih harga produk kita vs kompetitor</p>
+            </div>
+
+            <!-- Nama Sesi Riset & Auto-Save -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">Nama Sesi Riset (Arsip Permanen)</label>
+                <label class="inline-flex items-center space-x-1.5 cursor-pointer" title="Simpan otomatis hasil scraping ke menu Riset Pasar Tersimpan">
+                  <input type="checkbox" id="chk-auto-save-research" checked class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                  <span class="text-[10px] font-bold text-emerald-700">Simpan Otomatis</span>
+                </label>
+              </div>
+              <input type="text" id="research-session-name" placeholder="Otomatis: Riset [Kata Kunci] - [Tanggal]" 
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:ring-2 focus:ring-slate-900 focus:outline-none font-medium">
+              <p class="text-[10px] text-slate-400 mt-1">Hasil pencarian akan tersimpan di menu <a href="/research-runs" class="text-blue-600 underline font-medium" target="_blank">Riset Pasar Tersimpan</a></p>
+            </div>
+
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT COLUMN: STICKY CONFIGURATION SUMMARY & CTA (4 COLS) -->
+    <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+      
+      <!-- Summary Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+        
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center">
+            <i class="fa-solid fa-clipboard-check text-indigo-600 mr-2"></i> Ringkasan Konfigurasi
+          </h4>
+          <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Siap Eksekusi</span>
+        </div>
+
+        <!-- Dynamic Summary Specs -->
+        <div class="space-y-2.5 text-xs text-slate-600 divide-y divide-slate-100">
+          
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-slate-400">Kata Kunci:</span>
+            <span id="sum-cfg-keyword" class="font-bold text-slate-900 text-right truncate max-w-[150px]">-</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Platform:</span>
+            <span id="sum-cfg-platform" class="font-semibold text-emerald-700">Tokopedia</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Kata Wajib:</span>
+            <span id="sum-cfg-must" class="font-medium text-slate-500">Tidak ada</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Kecualikan Kata:</span>
+            <span id="sum-cfg-exclude" class="font-medium text-slate-500">Tidak ada</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Rentang Harga:</span>
+            <span id="sum-cfg-price" class="font-medium text-slate-800">Semua Harga</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Satuan & Wilayah:</span>
+            <span id="sum-cfg-unit-loc" class="font-medium text-slate-800">Semua Satuan / Semua Wilayah</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Urutan & Limit:</span>
+            <span id="sum-cfg-sort-limit" class="font-semibold text-slate-900">Relevansi (30 Data)</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Bandingkan SKU:</span>
+            <span id="sum-cfg-sku" class="font-semibold text-blue-700 truncate max-w-[150px]">Tidak</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-slate-400">Estimasi Durasi:</span>
+            <span class="font-mono text-emerald-600 font-bold">~2 - 4 Detik</span>
+          </div>
+
+        </div>
+
+        <!-- EXECUTE BUTTON -->
+        <div class="pt-2">
+          <button type="button" onclick="document.getElementById('comparator-form').requestSubmit()" id="full-search-btn" 
+                  class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-md transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-bolt text-amber-400"></i>
+            <span>Mulai Riset Komparasi Pasar</span>
+          </button>
+          <p class="text-[10px] text-center text-slate-400 mt-2">Data langsung ditarik dari e-commerce & dideduplikasi otomatis</p>
+        </div>
+
+      </div>
+
+      <!-- Quick Info / Help Tip -->
+      <div class="p-4 rounded-xl border border-blue-100 bg-blue-50/50 space-y-1.5 text-xs text-blue-900">
+        <h5 class="font-bold flex items-center text-blue-800">
+          <i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i> Tips Sales Riset Efektif:
+        </h5>
+        <p class="text-[11px] text-blue-800/80 leading-relaxed">
+          Gunakan <strong>Kata Wajib</strong> (misal <em>2 liter</em>) dan <strong>Kecualikan Kata</strong> (misal <em>sachet</em>) untuk membuang produk eceran yang merusak kurva median harga Anda.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- HASIL SCRAPING & ANALISIS PASAR (MUNCUL DI BAWAH) -->
+  <div id="full-search-results-box" class="hidden space-y-5">
+    
+    <!-- SKELETON SHIMMER LOADER -->
+    <div id="full-search-skeleton" class="space-y-4">
+      <div class="p-4 rounded-xl border border-slate-200/80 bg-white shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            <span id="skeleton-progress-text" class="text-xs font-bold text-slate-800">Menghubungi Marketplace & Menarik Data...</span>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Live Scraper Engine</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-emerald-500 rounded-full w-3/4 animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTUAL CONTENT CONTAINER -->
+    <div id="full-search-content" class="space-y-5 hidden">
+      
+      <!-- SUCCESS SAVED RESEARCH BANNER -->
+      <div id="saved-research-banner" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-emerald-900 shadow-2xs">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-sm shadow-xs">
+            <i class="fa-solid fa-folder-check"></i>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900 text-xs">Hasil Riset Berhasil Disimpan ke Database!</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">Sesi: <span id="saved-run-name" class="font-bold text-emerald-700">...</span> &bull; <span id="saved-run-count" class="font-bold">0</span> listing tersimpan permanen</p>
+          </div>
+        </div>
+        <a href="/research-runs" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition inline-flex items-center shadow-xs self-start sm:self-auto">
+          <span>Buka di Riset Pasar Tersimpan</span>
+          <i class="fa-solid fa-arrow-right ml-1.5 text-[10px]"></i>
+        </a>
+      </div>
+
+      <!-- NOTICE BANNER (MISAL SHOPEE FALLBACK / INFO MARKETPLACE) -->
+      <div id="marketplace-notice-banner" class="hidden p-4 bg-amber-50 border border-amber-200/90 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-2xs">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 shrink-0">
+            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+          </div>
+          <div>
+            <p class="font-bold text-amber-950" id="notice-banner-title">Pemberitahuan Marketplace</p>
+            <p class="text-amber-800/90 text-[11px] mt-0.5" id="notice-banner-msg"></p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('marketplace-notice-banner').classList.add('hidden')" class="text-amber-600 hover:text-amber-900 text-lg px-2 self-end sm:self-auto leading-none">&times;</button>
+      </div>
+      
+      <!-- OWN PRODUCT COMPARISON INSIGHT BANNER (JIKA SKU DIPILIH) -->
+      <div id="own-product-insight-banner" class="hidden bg-gradient-to-r from-blue-900 to-slate-900 text-white rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-800/60 pb-3">
+          <div class="space-y-0.5">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-blue-300">Analisis Posisi Produk MAKA vs Pasar</span>
+            <h4 id="insight-own-name" class="text-sm font-bold text-white">Produk Kita</h4>
+          </div>
+          <div id="insight-position-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-700 border border-blue-500 text-white">
+            Persentil Pasar
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[10px] text-blue-200 font-medium">Harga Target Kita</p>
+            <h5 id="insight-our-price" class="text-base font-bold text-white mt-0.5">-</h5>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[10px] text-blue-200 font-medium">Median Pasar (Kompetitor)</p>
+            <h5 id="insight-market-median" class="text-base font-bold text-emerald-400 mt-0.5">-</h5>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[10px] text-blue-200 font-medium">Selisih vs Median</p>
+            <h5 id="insight-delta" class="text-base font-bold mt-0.5">-</h5>
+          </div>
+          <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p class="text-[10px] text-blue-200 font-medium">Kompetitor Lebih Murah</p>
+            <h5 id="insight-undercut" class="text-base font-bold text-amber-300 mt-0.5">-</h5>
+          </div>
+        </div>
+      </div>
+
+      <!-- METRIC STAT CARDS (4 STATS) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Lolos Filter</p>
+          <h4 id="sum-count" class="text-xl font-bold text-slate-900 mt-0.5">0</h4>
+          <p id="sum-filtered-out" class="text-[10px] text-rose-500 font-medium mt-1">0 dibuang filter</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-emerald-200/80 shadow-xs">
+          <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Harga Termurah</p>
+          <h4 id="sum-min" class="text-xl font-bold text-emerald-700 mt-0.5">-</h4>
+          <p id="sum-min-store" class="text-[10px] text-slate-400 truncate mt-1">-</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-blue-200/80 shadow-xs">
+          <p class="text-[10px] font-bold text-blue-700 uppercase tracking-wider">Median / Rata-rata</p>
+          <h4 id="sum-median" class="text-xl font-bold text-blue-700 mt-0.5">-</h4>
+          <p id="sum-avg" class="text-[10px] text-slate-400 mt-1">Rata-rata: -</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Harga Tertinggi</p>
+          <h4 id="sum-max" class="text-xl font-bold text-slate-900 mt-0.5">-</h4>
+          <p class="text-[10px] text-slate-400 mt-1">Plafon harga pasar</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE VISUAL CHART (TOP 15 LISTING) -->
+      <div class="p-5 rounded-2xl border border-slate-200/80 bg-white shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-chart-column text-indigo-500 mr-2"></i> Grafik Distribusi Harga Pasar (Top 15 Listing Termurah)
+            </h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">Visualisasi kurva harga termurah per toko & perbandingan Tokopedia vs Shopee</p>
+          </div>
+          <div class="flex items-center space-x-2 text-[10px] font-medium">
+            <span class="inline-flex items-center text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span> Tokopedia
+            </span>
+            <span class="inline-flex items-center text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1"></span> Shopee
+            </span>
+          </div>
+        </div>
+        <div class="h-60 relative bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+          <canvas id="searchDistributionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- POST-SCRAPING IN-TABLE FILTER BAR (PRD 11.5) -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Search and Quick Post-filters -->
+        <div class="flex flex-wrap items-center gap-2 text-xs flex-1">
+          <div class="relative min-w-[200px]">
+            <i class="fa-solid fa-filter absolute left-3 top-2.5 text-slate-400 text-[10px]"></i>
+            <input type="text" id="post-filter-search" oninput="applyPostFilters()" placeholder="Filter cepat nama toko/produk..." 
+                   class="w-full pl-7 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900">
+          </div>
+
+          <select id="post-filter-city" onchange="applyPostFilters()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-medium focus:outline-none">
+            <option value="ALL">Semua Kota</option>
+          </select>
+
+          <label class="flex items-center space-x-1.5 cursor-pointer text-slate-600 font-medium">
+            <input type="checkbox" id="post-toggle-sachet" checked onchange="applyPostFilters()" class="rounded text-emerald-600 w-3 h-3">
+            <span>Hide Sachet</span>
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center space-x-2">
+          <button id="btn-save-research" onclick="saveCurrentSearchAsResearch()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-xs flex items-center">
+            <i class="fa-solid fa-folder-plus text-amber-500 mr-1.5"></i> Simpan ke Riset Pasar
+          </button>
+          <button onclick="downloadCurrentTableCSV()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-xs flex items-center">
+            <i class="fa-solid fa-file-excel text-emerald-600 mr-1.5"></i> Ekspor CSV
+          </button>
+        </div>
+
+      </div>
+
+      <!-- HASIL TABEL PASAR LENGKAP -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h4 id="full-result-title" class="text-xs font-bold text-slate-900">Tabel Produk Komparasi Pasar</h4>
+            <p id="full-result-count" class="text-[11px] text-slate-500 mt-0.5">Daftar produk kompetitor terstandarisasi per satuan</p>
+          </div>
+          <span class="text-[11px] text-slate-400 font-medium">Klik nama produk untuk detail varian</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="px-3.5 py-3 text-center w-10">No</th>
+                <th class="px-3.5 py-3">Platform</th>
+                <th class="px-4 py-3">Nama Produk</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900" onclick="sortTableBy('price')">Harga Bersih ⇕</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900" onclick="sortTableBy('unit_price')">Harga / Satuan ⇕</th>
+                <th class="px-3.5 py-3 cursor-pointer hover:text-slate-900" onclick="sortTableBy('sold')">Terjual ⇕</th>
+                <th class="px-3.5 py-3">Rating</th>
+                <th class="px-4 py-3">Toko & Kota</th>
+                <th class="px-3.5 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="full-search-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/comparator.js"></script>
+{% endblock %}

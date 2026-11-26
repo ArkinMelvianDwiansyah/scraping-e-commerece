@@ -1,0 +1,801 @@
+{% extends "base.html" %}
+
+{% block title %}Panduan &amp; Tutorial Lengkap - APS Intelligence{% endblock %}
+{% block header_title %}Panduan &amp; Tutorial Penggunaan Aplikasi{% endblock %}
+{% block header_subtitle %}Langkah demi langkah dari login pertama hingga riset harga, alert, dan laporan CSV{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-6xl mx-auto">
+
+  <!-- HERO INTRO CARD -->
+  <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 sm:p-7 text-white shadow-lg border border-slate-800">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2.5 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            <i class="fa-solid fa-graduation-cap mr-1"></i> Panduan Lengkap Awal s/d Akhir
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {% if is_admin %}bg-emerald-500/15 text-emerald-200 border-emerald-400/30{% else %}bg-blue-500/15 text-blue-200 border-blue-400/30{% endif %}">
+            Role Anda: {{ 'Admin (Akses Penuh)' if is_admin else 'Tim Sales PT. MAKA' }}
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Cara Menggunakan APS Intelligence dengan Cepat &amp; Benar</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Ikuti urutan <strong>10 langkah terstruktur</strong> di bawah ini disertai screenshot tampilan asli aplikasi.
+          Klik gambar kapan saja untuk memperbesar detail tombol &amp; kolom, atau jalankan tur spotlight langsung pada menu kiri.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+        <a href="/dashboard?tour=1" id="btn-tutorial-launch-tour"
+           class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition inline-flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Jalankan Tur Menu Kiri (Spotlight)</span>
+        </a>
+        <a href="/comparator"
+           class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition inline-flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-bolt text-amber-300"></i>
+          <span>Langsung Riset Harga Pasar</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- QUICK JUMP PILLS -->
+    <div class="mt-6 pt-5 border-t border-white/10">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Navigasi Cepat Langkah:</p>
+      <div class="flex flex-wrap gap-1.5">
+        <a href="#studi-kasus-komoditas" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 text-[11px] font-bold transition">&#9733; Alur Tambah Komoditas (Contoh: Kopi 250g)</a>
+        <a href="#step-1" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">1. Login &amp; Role</a>
+        <a href="#step-2" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">2. Tur Menu Kiri</a>
+        <a href="#step-3" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">3. Ringkasan Sales</a>
+        <a href="#step-4" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">4. Produk Kita (SKU)</a>
+        <a href="#step-5" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">5. Cookie Shopee</a>
+        <a href="#step-6" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">6. Pencarian Keyword &amp; 7 Pilar</a>
+        <a href="#step-7" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">7. Riset Tersimpan</a>
+        <a href="#step-8" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">8. Kompetitor &amp; Tren</a>
+        <a href="#step-9" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">9. Pantauan, Alert &amp; CSV</a>
+        <a href="#step-10" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-400/30 text-[11px] font-medium transition">10. Khusus Admin</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER KATEGORI LANGKAH -->
+  <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+      <button type="button" onclick="filterTutorialSteps('all', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition cursor-pointer">Semua Panduan</button>
+      <button type="button" onclick="filterTutorialSteps('studi-kasus', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">Alur Tambah Komoditas (250g)</button>
+      <button type="button" onclick="filterTutorialSteps('persiapan', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Login &amp; Setup Awal</button>
+      <button type="button" onclick="filterTutorialSteps('riset', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Riset &amp; Komparasi</button>
+      <button type="button" onclick="filterTutorialSteps('monitoring', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Monitoring, Alert &amp; CSV</button>
+      <button type="button" onclick="filterTutorialSteps('admin', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Khusus Admin</button>
+    </div>
+    <p class="text-[11px] text-slate-500 font-medium">
+      <i class="fa-solid fa-magnifying-glass-plus text-emerald-600 mr-1"></i> Klik gambar screenshot mana pun untuk Zoom penuh
+    </p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- STUDI KASUS LENGKAP: TAMBAH KOMODITAS BARU -> FILTER 250G -> ANALYTICS -->
+  <!-- ======================================================================= -->
+  <section id="studi-kasus-komoditas" data-category="studi-kasus riset" class="tutorial-step-card bg-white rounded-2xl border-2 border-amber-300/80 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 bg-gradient-to-r from-amber-50 via-white to-emerald-50/70 border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+          <i class="fa-solid fa-route"></i>
+        </span>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Alur Step-by-Step: Tambah Komoditas Baru hingga Grafik Analytics Terbaca Jelas</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Studi Kasus: Kopi Arabika 250g</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-0.5">Panduan urutan kerja yang benar agar ukuran kemasan tidak tercampur, kompetitor langsung terpetakan, dan grafik akurat</p>
+        </div>
+      </div>
+      <a href="/analytics" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Lihat Hasil di Analytics &rarr;</a>
+    </div>
+
+    <div class="p-6 space-y-6">
+      <!-- 5 STEP WORKFLOW CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold text-[10px]">TAHAP 1</span>
+            <a href="/own-products" class="text-[10px] text-blue-600 font-semibold hover:underline">/own-products</a>
+          </div>
+          <h4 class="font-bold text-slate-900">Buat SKU Sesuai Ukuran Riset</h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Mau riset kemasan <strong>250g</strong>? Buat SKU khusus 250g (Kategori: <strong>KG</strong>, Jumlah: <code class="bg-white px-1 rounded border border-slate-200">0.25</code>, misal <code class="bg-white px-1 rounded border border-slate-200">SKU-KOPI-250G</code>). Jangan membandingkan SKU 1000g ke riset 250g.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold text-[10px]">TAHAP 2</span>
+            <a href="/comparator" class="text-[10px] text-emerald-700 font-semibold hover:underline">/comparator</a>
+          </div>
+          <h4 class="font-bold text-slate-900">Filter Kemasan 250g &amp; Scrape</h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Isi kata kunci <code class="bg-white px-1 rounded border border-emerald-200">kopi arabika 250g</code>, <strong>Kata Wajib (+)</strong> <code class="bg-white px-1 rounded border border-emerald-200">250g</code> (otomatis cocok dengan <em>250 gr / 250 gram</em>), <strong>Kecualikan (-)</strong> <code class="bg-white px-1 rounded border border-emerald-200">sachet, 1kg, 500g</code>, pilih Target Satuan <strong>Kemasan Gram (&lt; 1 KG)</strong> &amp; Urutan <strong>Terlaris</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold text-[10px]">TAHAP 3</span>
+            <span class="text-[10px] text-blue-700 font-semibold">Auto-Save</span>
+          </div>
+          <h4 class="font-bold text-slate-900">Pilih SKU &amp; Simpan Riset</h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Di Blok 3 Comparator, pilih SKU pembanding (<code class="bg-white px-1 rounded border border-blue-200">SKU-KOPI-250G</code>), pastikan centang <strong>Simpan Otomatis</strong> aktif, lalu klik <strong>Mulai Riset Komparasi Pasar</strong> agar tersimpan ke <em>Riset Tersimpan</em>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-bold text-[10px]">TAHAP 4</span>
+            <a href="/competitors" class="text-[10px] text-amber-800 font-semibold hover:underline">/competitors</a>
+          </div>
+          <h4 class="font-bold text-slate-900">+ Watch &amp; Bintang (&#9733;) Toko</h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Dari tabel hasil, klik <strong>+ Watch</strong> pada 3&ndash;5 toko terlaris untuk pantauan harian. Lalu buka menu <strong>Profil Kompetitor</strong> dan klik ikon <strong>Bintang (&#9733;)</strong> pada toko lawan utama.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-bold text-[10px]">TAHAP 5</span>
+            <a href="/analytics" class="text-[10px] text-indigo-700 font-semibold hover:underline">/analytics</a>
+          </div>
+          <h4 class="font-bold text-slate-900">Filter 1 Sesi Riset di Analytics</h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Buka <strong>Tren Harga &amp; Analitik</strong>, pilih dropdown <strong>Sesi Riset: Riset Terlaris Kopi Arabika 250g</strong>. Pembanding SKU otomatis menyesuaikan ke <code class="bg-white px-1 rounded border border-indigo-200">SKU-KOPI-250G</code> sehingga semua chart terbaca bersih!
+          </p>
+        </div>
+      </div>
+
+      <!-- CARA BACA CEPAT & SCREENSHOT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2 border-t border-slate-100">
+        <div class="lg:col-span-5 space-y-3 text-xs text-slate-700">
+          <h4 class="font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-eye text-emerald-600 mr-1.5"></i> Cara Membaca Chart Setelah Selesai:
+          </h4>
+          <ul class="space-y-2 leading-relaxed">
+            <li class="flex items-start space-x-2">
+              <i class="fa-solid fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
+              <div><strong>Jangan biarkan "Semua Sesi Riset"</strong> saat ingin mengecek 1 barang, karena harga Beras 5kg, Minyak 2L, dan Kopi 250g akan tergabung dalam satu kurva.</div>
+            </li>
+            <li class="flex items-start space-x-2">
+              <i class="fa-solid fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
+              <div><strong>Chart Batang Kompetitor:</strong> Batang <strong>merah</strong> di sebelah kiri garis biru putus-putus (<em>SKU Kita</em>) berarti toko lawan menjual <strong>lebih murah</strong> dari target kita, sedangkan batang kuning/hijau berarti lebih mahal.</div>
+            </li>
+            <li class="flex items-start space-x-2">
+              <i class="fa-solid fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
+              <div><strong>Chart Kuadran C6:</strong> Perhatikan titik di <strong>Kuadran 1 (Kiri Atas)</strong> &mdash; itu adalah kompetitor yang paling berbahaya karena harganya murah <em>dan</em> penjualannya tinggi.</div>
+            </li>
+          </ul>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-950">
+            <strong>Aturan Emas Ukuran (Apple-to-Apple):</strong> Jika Anda punya SKU 1000g dan ingin meriset pasar 250g, buatlah SKU turunan 250g (<code class="font-mono">unit_quantity = 0.25 KG</code>) agar garis perbandingan di chart langsung sejajar.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+            <img src="/static/img/tutorial/step_00_kasus_kopi_250g.png" alt="Screenshot Hasil Filter Riset Kopi Arabika 250g di Analytics" onclick="openTutorialLightbox(this)"
+                 class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+            <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+              <span>Studi Kasus — Filter Sesi Riset Kopi Arabika 250g + SKU-KOPI-250G terbaca rapi di Analytics</span>
+              <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 1: LOGIN & HAK AKSES                                            -->
+  <!-- ======================================================================= -->
+  <section id="step-1" data-category="persiapan" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">01</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Login ke Sistem &amp; Pahami Peran Akun (Admin vs Sales)</h3>
+          <p class="text-[11px] text-slate-500">Halaman awal pengamanan sesi sebelum masuk ke workspace PT. MAKA</p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Semua Pengguna</span>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div>Buka alamat aplikasi <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[11px]">/login</code>. Jika belum masuk, setiap menu otomatis mengarahkan ke halaman ini.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+            <div>Masukkan email &amp; password Anda, atau klik kartu cepat <strong>Admin</strong> (<code class="font-mono text-[11px]">admin@jalaninweb.com</code>) / <strong>Tim Sales</strong> (<code class="font-mono text-[11px]">sales@jalaninweb.com</code>) di bagian bawah form.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">C</span>
+            <div>Centang <strong>Ingat sesi saya (7 hari)</strong> agar tidak perlu login ulang tiap hari, lalu klik tombol hitam <strong>Masuk ke Sistem</strong>.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">D</span>
+            <div>Untuk keluar akun atau berganti role, klik tombol <strong>Keluar</strong> di pojok kiri bawah sidebar.</div>
+          </li>
+        </ol>
+
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 space-y-1">
+          <p class="font-bold"><i class="fa-solid fa-user-shield mr-1"></i> Beda Hak Akses:</p>
+          <p><strong>Sales</strong> mengelola riset, SKU, kompetitor, alert, &amp; CSV. <strong>Admin</strong> mendapat akses tambahan untuk jadwal <em>Auto-Scrape Jam 06:00</em>, <em>Roadmap Admin</em>, &amp; <em>REST API Docs</em>.</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_01_login.png" alt="Screenshot Halaman Login APS" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Screenshot Step 01 — Form Login dengan tombol cepat Admin &amp; Tim Sales</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 2: POPUP WELCOME & TUR MENU KIRI                                -->
+  <!-- ======================================================================= -->
+  <section id="step-2" data-category="persiapan" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">02</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Popup Selamat Datang &amp; Tur Spotlight Menu Kiri</h3>
+          <p class="text-[11px] text-slate-500">Pengenalan otomatis setiap menu navigasi sebelah kiri saat pertama masuk</p>
+        </div>
+      </div>
+      <button type="button" onclick="startApsTour()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer">
+        <i class="fa-solid fa-play mr-1"></i> Uji Coba Spotlight Disini
+      </button>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div>Saat pertama kali login masuk dashboard, <strong>Popup Welcome</strong> akan muncul menjelaskan alur kerja aplikasi secara singkat.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+            <div>Klik <strong>Mulai Tur Menu Kiri (Spotlight)</strong>. Layar akan menyorot tiap halaman di sidebar kiri satu per satu dengan balon petunjuk (<em>callout</em>) berisi fungsi &amp; isi menu tersebut.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">C</span>
+            <div>Gunakan kotak pencarian <strong>Cari menu... /</strong> (atau tekan tombol keyboard <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">/</kbd>) kapan saja untuk melompat ke menu tujuan dengan cepat.</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="lg:col-span-7">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_02_tour_callout.png" alt="Screenshot Spotlight Callout Sidebar" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Screenshot Step 02 — Sorotan Callout Interaktif yang mengarah langsung ke menu kiri</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 3: RINGKASAN SALES (DASHBOARD)                                  -->
+  <!-- ======================================================================= -->
+  <section id="step-3" data-category="persiapan" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">03</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Membaca Ringkasan Sales Harian (<code class="text-xs">/dashboard</code>)</h3>
+          <p class="text-[11px] text-slate-500">Gambaran menyeluruh posisi harga produk PT. MAKA terhadap pasar</p>
+        </div>
+      </div>
+      <a href="/dashboard" class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Buka Halaman &rarr;</a>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-3">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div><strong>Filter Atas:</strong> Saring seluruh metrik berdasarkan <em>SKU Acuan</em>, rentang <em>Periode</em> (24 Jam / 7 Hari / 30 Hari), <em>Marketplace</em>, atau konversi <em>Satuan</em> (KG/Liter/PCS).</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+            <div><strong>6 Kartu KPI:</strong> Pantau <em>Median Pasar</em>, <em>Posisi Harga Kita</em>, <em>Harga Termurah</em>, <em>Perubahan 24 Jam</em>, jumlah <em>Kompetitor Aktif</em>, serta jumlah <em>Alert Aktif</em> berwarna merah.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">C</span>
+            <div><strong>Aksi Hari Ini &amp; Perubahan Harga Terbesar (C5):</strong> Lihat daftar rekomendasi aksi prioritas dan kompetitor yang tiba-tiba menaikkan/menurunkan harga drastis.</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="lg:col-span-7">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_03_dashboard.png" alt="Screenshot Dashboard Ringkasan Sales" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Screenshot Step 03 — Tampilan KPI dan analisis Ringkasan Sales</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 4: PRODUK KITA (SKU)                                            -->
+  <!-- ======================================================================= -->
+  <section id="step-4" data-category="persiapan" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">04</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Kelola Katalog Produk Kita / SKU Acuan (<code class="text-xs">/own-products</code>)</h3>
+          <p class="text-[11px] text-slate-500">Langkah wajib sebelum membandingkan harga atau mendeteksi undercut margin</p>
+        </div>
+      </div>
+      <a href="/own-products" class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Buka Halaman &rarr;</a>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-3">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div>Klik <strong>+ Tambah SKU Internal</strong> untuk memasukkan Kode SKU, Nama Produk, Satuan &amp; Jumlah (misal 5 KG / 2 LITER), Harga Beli (Cost/HPP), Harga Jual Target, dan Minimum Margin (%).</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+            <div>Untuk input banyak produk sekaligus, unduh <strong>Template CSV</strong> terlebih dahulu, isi data Excel lalu unggah lewat tombol <strong>Import CSV</strong>.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">C</span>
+            <div>Gunakan fitur <strong>Petakan Kompetitor</strong> agar SKU ini terhubung dengan item pantauan tertentu.</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="lg:col-span-7">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_04_own_products.png" alt="Screenshot Produk Kita SKU" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Screenshot Step 04 — Daftar SKU Internal PT. MAKA &amp; tombol Import CSV</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 5: ATUR COOKIE SHOPEE                                           -->
+  <!-- ======================================================================= -->
+  <section id="step-5" data-category="persiapan" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0">05</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Hubungkan Akun Shopee via Scan QR (Cookie Shopee)</h3>
+          <p class="text-[11px] text-slate-500">Agar scraping Shopee lolos verifikasi Traffic Shield tanpa blokir login</p>
+        </div>
+      </div>
+      <button type="button" onclick="openShopeeCookieModal()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold transition cursor-pointer">Buka Modal Cookie Shopee</button>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-3">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div>Tokopedia langsung aktif (<em>Tokopedia Live</em>). Untuk mengaktifkan Shopee, klik menu <strong>Cookie Shopee</strong> di sidebar kiri bawah.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+            <div>Klik tombol oranye <strong>Tampilkan QR Code Shopee</strong>. Tunggu beberapa detik hingga gambar QR muncul di kotak modal.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-amber-50 text-amber-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">C</span>
+            <div>Buka aplikasi <strong>Shopee di HP Anda</strong> &rarr; tekan ikon <em>Scan QR</em> di pojok kiri/kanan atas &rarr; scan QR tersebut dan konfirmasi login. Status badge otomatis berubah hijau <strong>Shopee (Live)</strong>!</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="lg:col-span-7">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_05_shopee_cookie.png" alt="Screenshot Modal Cookie Shopee" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Screenshot Step 05 — Pengaturan Cookie Shopee via Scan QR &amp; tempel manual</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 6: PENCARIAN KEYWORD & DETAIL 7 PILAR                            -->
+  <!-- ======================================================================= -->
+  <section id="step-6" data-category="riset" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">06</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Pencarian Keyword Live, Komparasi Pasar &amp; Detail Produk 7 Pilar (<code class="text-xs">/comparator</code>)</h3>
+          <p class="text-[11px] text-slate-500">Fitur inti untuk membedah harga kompetitor, spesifikasi, varian, hingga rating bintang</p>
+        </div>
+      </div>
+      <a href="/comparator" class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Buka Halaman &rarr;</a>
+    </div>
+
+    <div class="p-6 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 space-y-3">
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Bagian 1 — Konfigurasi Filter Pencarian</h4>
+          <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            <li class="flex items-start space-x-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+              <div>Ketik produk yang dicari (contoh: <code class="bg-slate-100 px-1 rounded">Kopi Arabika 250g</code>) atau pilih saran chip cepat di bawah kolom cari.</div>
+            </li>
+            <li class="flex items-start space-x-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+              <div>Tambahkan <strong>Kata Wajib (+)</strong> misal <code class="bg-slate-100 px-1 rounded">250g</code> dan <strong>Kecualikan Kata (-)</strong> misal <code class="bg-slate-100 px-1 rounded">sachet</code> agar harga eceran tidak merusak kurva median pasar.</div>
+            </li>
+            <li class="flex items-start space-x-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">C</span>
+              <div>Pilih target platform (Tokopedia / Shopee), rentang harga, kedalaman data (misal 30 Data), hubungkan ke <strong>SKU PT. MAKA</strong>, dan biarkan <strong>Simpan Otomatis</strong> tercentang, lalu klik tombol eksekusi di panel Ringkasan kanan.</div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="lg:col-span-7">
+          <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+            <img src="/static/img/tutorial/step_06a_comparator_form.png" alt="Screenshot Pencarian Keyword Form" onclick="openTutorialLightbox(this)"
+                 class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+            <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+              <span>Screenshot Step 06a — Filter multi-kriteria &amp; Ringkasan Konfigurasi sebelum menarik data</span>
+              <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 space-y-3">
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Bagian 2 — Bedah Detail Varian &amp; Rating (7 Pilar)</h4>
+          <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            <li class="flex items-start space-x-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">D</span>
+              <div>Setelah tabel hasil muncul, Anda langsung melihat <strong>Harga Jual, Harga per Satuan Normalisasi (Rp/KG atau Liter), Kota Toko, Terjual, &amp; Selisih vs SKU Kita</strong>.</div>
+            </li>
+            <li class="flex items-start space-x-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">E</span>
+              <div>Klik tombol <strong>Detail / Mata</strong> pada baris mana pun untuk membuka <strong>Modal Intelijen 7 Pilar</strong>: daftar pilihan ukuran kemasan/varian, spesifikasi teknis, deskripsi lengkap, distribusi rating bintang 5&rarr;1, dan kutipan ulasan pembeli terkini.</div>
+            </li>
+            <li class="flex items-start space-x-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">F</span>
+              <div>Klik ikon <strong>+ Watch</strong> pada produk menarik untuk memindahkannya ke daftar pantauan rutin harian.</div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="lg:col-span-7">
+          <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+            <img src="/static/img/tutorial/step_06b_comparator_results_detail.png" alt="Screenshot Hasil dan Modal Detail Produk 7 Pilar" onclick="openTutorialLightbox(this)"
+                 class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+            <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+              <span>Screenshot Step 06b — Detail varian, spesifikasi teknis, &amp; distribusi ulasan bintang 5-1</span>
+              <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 7: RISET PASAR TERSIMPAN                                        -->
+  <!-- ======================================================================= -->
+  <section id="step-7" data-category="riset" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">07</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Buka Ulang Arsip Riset Pasar Tersimpan (<code class="text-xs">/research-runs</code>)</h3>
+          <p class="text-[11px] text-slate-500">Review hasil pencarian pasar lama tanpa harus melakukan scraping ulang</p>
+        </div>
+      </div>
+      <a href="/research-runs" class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Buka Halaman &rarr;</a>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-3">
+        <ol class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">A</span>
+            <div>Setiap pencarian dengan opsi <strong>Simpan Otomatis</strong> langsung tercatat sebagai kartu sesi arsip dengan judul, waktu riset, jumlah item, harga minimum, median, dan maksimum.</div>
+          </li>
+          <li class="flex items-start space-x-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">B</span>
+            <div>Klik kartu riset untuk membuka rincian seluruh item kompetitornya, lalu tekan <strong>Unduh CSV</strong> di pojok kanan modal jika ingin membawa datanya ke Excel.</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="lg:col-span-7">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_07_research_runs.png" alt="Screenshot Riset Pasar Tersimpan" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Screenshot Step 07 — Daftar arsip riset pasar &amp; statistik harga tersimpan</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 8: PROFIL KOMPETITOR & TREN HARGA                               -->
+  <!-- ======================================================================= -->
+  <section id="step-8" data-category="riset" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">08</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Analisis Profil Kompetitor (<code class="text-xs">/competitors</code>) &amp; Tren Harga (<code class="text-xs">/analytics</code>)</h3>
+          <p class="text-[11px] text-slate-500">Pemetaan toko lawan kunci dan grafik pergerakan harga antar hari</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/competitors" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Kompetitor &rarr;</a>
+        <a href="/analytics" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Tren Harga &rarr;</a>
+      </div>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-3">
+        <div class="text-xs text-slate-700 space-y-1.5">
+          <h4 class="font-bold text-slate-900"><i class="fa-solid fa-store text-amber-500 mr-1.5"></i> Profil Kompetitor</h4>
+          <p>Klik ikon <strong>Bintang (Star)</strong> pada toko kompetitor terkuat agar ditandai sebagai <em>Kompetitor Kunci</em>, serta filter berdasarkan kota atau status Official/Mall.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_08a_competitors.png" alt="Screenshot Profil Kompetitor" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Step 08a — Profil Kompetitor &amp; toko prioritas (Starred)</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Zoom</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="space-y-3">
+        <div class="text-xs text-slate-700 space-y-1.5">
+          <h4 class="font-bold text-slate-900"><i class="fa-solid fa-chart-line text-blue-600 mr-1.5"></i> Tren Harga &amp; Analitik</h4>
+          <p>Pantau grafik garis pergerakan harga historis dan distribusi sebaran harga pasar guna memutuskan penyesuaian harga jual atau stok.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_08b_analytics.png" alt="Screenshot Tren Harga" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Step 08b — Visualisasi Chart.js fluktuasi harga pasar</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Zoom</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 9: WATCH ITEMS, ALERT, AUDIT TRAIL & EXPORT CSV                 -->
+  <!-- ======================================================================= -->
+  <section id="step-9" data-category="monitoring" class="tutorial-step-card bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">09</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Pantauan Rutin (<code class="text-xs">/watch-items</code>), Alert (<code class="text-xs">/alerts</code>), &amp; Ekspor CSV</h3>
+          <p class="text-[11px] text-slate-500">Mengawasi URL produk spesifik secara berkala, tindak lanjut alert undercut, dan unduh laporan Excel/CSV</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/watch-items" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Watch Items &rarr;</a>
+        <a href="/alerts" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Alert &rarr;</a>
+        <a href="/audit-trail" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700">Audit Trail &rarr;</a>
+      </div>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="space-y-2.5">
+        <div class="text-xs text-slate-700 space-y-1">
+          <h4 class="font-bold text-slate-900">A. Produk Pantauan (Watch)</h4>
+          <p>Daftarkan link URL produk spesifik via <strong>+ Tambah Produk</strong> dan klik <strong>Scrape</strong> kapan pun butuh update harga detik itu.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-1.5">
+          <img src="/static/img/tutorial/step_09a_watch_items.png" alt="Screenshot Watch Items" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[10px] text-slate-500 px-1">Daftar URL produk pantauan rutin</figcaption>
+        </figure>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs text-slate-700 space-y-1">
+          <h4 class="font-bold text-slate-900">B. Peringatan &amp; Alert Harga</h4>
+          <p>Jalankan <strong>Evaluasi Alert Sekarang</strong> untuk mendeteksi kompetitor yang menjual lebih murah dari margin minimum SKU Anda.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-1.5">
+          <img src="/static/img/tutorial/step_09b_alerts.png" alt="Screenshot Pusat Alert" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[10px] text-slate-500 px-1">Daftar notifikasi undercut &amp; status selesai</figcaption>
+        </figure>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs text-slate-700 space-y-1">
+          <h4 class="font-bold text-slate-900">C. Riwayat Data &amp; Unduh CSV</h4>
+          <p>Seluruh histori scrape tersimpan rapi di <strong>Riwayat Data</strong>. Klik tombol hitam <strong>Export CSV</strong> di kanan atas untuk unduh.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-1.5">
+          <img src="/static/img/tutorial/step_09c_audit_trail.png" alt="Screenshot Audit Trail" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[10px] text-slate-500 px-1">Audit log lengkap &amp; ekspor laporan CSV</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- LANGKAH 10: KHUSUS ADMIN (AUTO-SCRAPE & REST API DOCS)                  -->
+  <!-- ======================================================================= -->
+  <section id="step-10" data-category="admin" class="tutorial-step-card bg-white rounded-2xl border border-indigo-200/80 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-indigo-50/60 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">10</span>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Pengaturan Khusus Admin: Auto-Scrape Jam 06:00 &amp; Integrasi REST API</h3>
+          <p class="text-[11px] text-indigo-700">Menu eksklusif yang hanya tampil saat login sebagai Administrator (<code class="text-[11px]">admin@jalaninweb.com</code>)</p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-600 text-white">Khusus Role ADMIN</span>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-3">
+        <div class="text-xs text-slate-700 space-y-1.5">
+          <h4 class="font-bold text-slate-900 flex items-center justify-between">
+            <span><i class="fa-solid fa-clock text-indigo-600 mr-1.5"></i> Auto-Scrape Harian (06:00 WIB)</span>
+            {% if is_admin %}<a href="/scheduler" class="text-[11px] text-indigo-600 hover:underline">Buka &rarr;</a>{% endif %}
+          </h4>
+          <p>Aktifkan penarikan data otomatis subuh sebelum jam operasional, ubah jam eksekusi bila perlu, atau tekan <strong>Jalankan Sekarang</strong> untuk memicu update massal seluruh Watch Items.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_10a_scheduler.png" alt="Screenshot Scheduler Admin" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Step 10a — Konfigurasi Auto-Scrape Pagi &amp; Trigger Manual (Admin Only)</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Zoom</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="space-y-3">
+        <div class="text-xs text-slate-700 space-y-1.5">
+          <h4 class="font-bold text-slate-900 flex items-center justify-between">
+            <span><i class="fa-solid fa-network-wired text-blue-600 mr-1.5"></i> REST API &amp; ERP Docs</span>
+            {% if is_admin %}<a href="/api-docs" class="text-[11px] text-blue-600 hover:underline">Buka &rarr;</a>{% endif %}
+          </h4>
+          <p>Referensi endpoint API v1 dan autentikasi <code class="bg-slate-100 px-1 rounded">X-API-Key</code> bagi tim IT untuk menarik data harga ke sistem ERP atau dashboard BI eksternal PT. MAKA.</p>
+        </div>
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_10b_api_docs.png" alt="Screenshot REST API Docs Admin" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Step 10b — Dokumentasi Kontrak REST API v1 (Admin Only)</span>
+            <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Zoom</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ & TROUBLESHOOTING RINGKAS -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+    <h3 class="text-sm font-bold text-slate-900 flex items-center">
+      <i class="fa-solid fa-circle-question text-emerald-600 mr-2"></i> Tanya Jawab Cepat (FAQ)
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+        <p class="font-bold text-slate-900">Apa beda Pencarian Keyword vs Watch Items?</p>
+        <p class="text-slate-600 leading-relaxed"><strong>Pencarian Keyword</strong> mencari banyak toko sekaligus dari nol untuk riset pasar; <strong>Watch Items</strong> mengawasi link URL toko tertentu secara berkala.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+        <p class="font-bold text-slate-900">Kenapa Shopee minta Cookie Login?</p>
+        <p class="text-slate-600 leading-relaxed">Shopee membatasi akses anonim dengan Traffic Shield. Cukup scan QR lewat menu <strong>Cookie Shopee</strong>; bila belum scan, sistem otomatis memberi fallback Tokopedia.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+        <p class="font-bold text-slate-900">Apakah Sales bisa melihat jadwal Auto-Scrape?</p>
+        <p class="text-slate-600 leading-relaxed">Tidak. Menu <em>Auto-Scrape Jam 06:00</em> dan <em>REST API Docs</em> dikhususkan bagi akun <strong>Admin</strong> agar tim Sales fokus pada riset, analisis, dan keputusan harga.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LIGHTBOX MODAL UNTUK ZOOM SCREENSHOT -->
+<div id="tutorial-lightbox" onclick="if (event.target === this) closeTutorialLightbox()"
+     class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[80] hidden flex items-center justify-center p-4">
+  <div class="max-w-5xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+    <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+      <p id="lightbox-caption" class="text-xs font-bold text-slate-800 truncate pr-4">Preview Screenshot</p>
+      <button type="button" onclick="closeTutorialLightbox()" class="px-2.5 py-1 rounded-lg bg-slate-200/70 hover:bg-slate-300 text-xs font-bold text-slate-700 cursor-pointer">
+        <i class="fa-solid fa-xmark mr-1"></i> Tutup
+      </button>
+    </div>
+    <div class="p-3 bg-slate-100 max-h-[82vh] overflow-auto flex items-center justify-center">
+      <img id="lightbox-img" src="" alt="Screenshot Zoom" class="max-w-full rounded-lg border border-slate-200 shadow-sm">
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterTutorialSteps(cat, btnEl) {
+    document.querySelectorAll(".tut-filter-btn").forEach(b => {
+      b.className = "tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer";
+    });
+    if (btnEl) {
+      btnEl.className = "tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition cursor-pointer";
+    }
+    document.querySelectorAll(".tutorial-step-card").forEach(card => {
+      const cats = (card.dataset.category || "").split(/\s+/);
+      if (cat === "all" || cats.includes(cat)) {
+        card.classList.remove("hidden");
+      } else {
+        card.classList.add("hidden");
+      }
+    });
+  }
+
+  function openTutorialLightbox(imgEl) {
+    const lb = document.getElementById("tutorial-lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const lbCap = document.getElementById("lightbox-caption");
+    if (!lb || !lbImg) return;
+    lbImg.src = imgEl.getAttribute("src");
+    const fig = imgEl.closest("figure");
+    const capText = fig ? (fig.querySelector("figcaption span")?.innerText || imgEl.alt) : imgEl.alt;
+    if (lbCap) lbCap.innerText = capText || "Preview Screenshot";
+    lb.classList.remove("hidden");
+  }
+
+  function closeTutorialLightbox() {
+    const lb = document.getElementById("tutorial-lightbox");
+    if (lb) lb.classList.add("hidden");
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeTutorialLightbox();
+  });
+</script>
+{% endblock %}

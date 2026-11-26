@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block title %}Ringkasan Sales - APS Intelligence{% endblock %}
+{% block header_title %}Ringkasan Sales{% endblock %}
+{% block header_subtitle %}Keputusan harga harian, posisi kompetitor, dan aksi prioritas tim sales{% endblock %}
+{% block csv_context_name %}Ringkasan Sales Hari Ini{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- TOP FILTER & FRESHNESS BAR (PRD Section 3.1) -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <!-- SKU Filter -->
+      <div class="relative">
+        <select id="filter-sku" onchange="onFilterChange()" class="appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+          <option value="all">Semua SKU Acuan</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+      </div>
+
+      <!-- Periode Filter -->
+      <div class="relative">
+        <select id="filter-period" onchange="onFilterChange()" class="appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+          <option value="today">Hari Ini (24 Jam)</option>
+          <option value="7d">7 Hari Terakhir</option>
+          <option value="30d">30 Hari Terakhir</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+      </div>
+
+      <!-- Platform Filter -->
+      <div class="relative">
+        <select id="filter-platform" onchange="onFilterChange()" class="appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+          <option value="all">Semua Marketplace</option>
+          <option value="tokopedia">Tokopedia (Live)</option>
+          <option value="shopee">Shopee (Standby)</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+      </div>
+
+      <!-- Satuan Filter -->
+      <div class="relative">
+        <select id="filter-unit" onchange="onFilterChange()" class="appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl pl-3 pr-8 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+          <option value="auto">Satuan Otomatis (KG / LITER)</option>
+          <option value="KG">Per KG</option>
+          <option value="LITER">Per Liter</option>
+          <option value="PCS">Per PCS</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- Freshness & Quality Tag -->
+    <div class="flex items-center space-x-3 text-xs text-slate-500 font-medium self-end md:self-center">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-semibold text-[11px]">
+        <i class="fa-solid fa-circle text-[7px] text-emerald-500 mr-1.5 animate-pulse"></i> Data Live
+      </span>
+      <span class="hidden sm:inline text-slate-400">|</span>
+      <span id="data-freshness-label" class="text-slate-600 text-[11px]">Memuat status data...</span>
+    </div>
+  </div>
+
+  <!-- C1: 6 KPI CARDS (PRD Section 3.1 & Section 4 - Katalog C1) -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+    
+    <!-- 1. Median Pasar -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Median Pasar</p>
+        <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </span>
+      </div>
+      <div class="mt-2">
+        <h3 id="kpi-median" class="text-xl font-bold text-slate-900">-</h3>
+        <p id="kpi-median-delta" class="text-[11px] text-slate-500 mt-0.5 flex items-center">
+          <span class="text-slate-400 font-medium">Acuan pasar</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- 2. Posisi Harga Kita -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Posisi Harga Kita</p>
+        <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-crosshairs"></i>
+        </span>
+      </div>
+      <div class="mt-2">
+        <h3 id="kpi-our-position" class="text-xl font-bold text-indigo-600">-</h3>
+        <p id="kpi-our-delta" class="text-[11px] text-emerald-600 font-semibold mt-0.5">
+          Kompetitif
+        </p>
+      </div>
+    </div>
+
+    <!-- 3. Termurah di Pasar -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Termurah</p>
+        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-tag"></i>
+        </span>
+      </div>
+      <div class="mt-2">
+        <h3 id="kpi-lowest-price" class="text-xl font-bold text-slate-900">-</h3>
+        <p id="kpi-lowest-store" class="text-[11px] text-slate-500 truncate mt-0.5 font-medium" title="-">-</p>
+      </div>
+    </div>
+
+    <!-- 4. Perubahan Harga 24 Jam -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Perubahan 24 Jam</p>
+        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-chart-line"></i>
+        </span>
+      </div>
+      <div class="mt-2">
+        <h3 id="kpi-change-24h" class="text-xl font-bold text-slate-900">-</h3>
+        <p id="kpi-change-label" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Melandai</p>
+      </div>
+    </div>
+
+    <!-- 5. Kompetitor Aktif -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kompetitor Aktif</p>
+        <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-store"></i>
+        </span>
+      </div>
+      <div class="mt-2">
+        <h3 id="kpi-competitors-count" class="text-xl font-bold text-slate-900">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Toko terpantau</p>
+      </div>
+    </div>
+
+    <!-- 6. Alert Aktif -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Alert Aktif</p>
+        <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </span>
+      </div>
+      <div class="mt-2">
+        <h3 id="kpi-alerts-count" class="text-xl font-bold text-rose-600">0</h3>
+        <p class="text-[11px] text-rose-600 font-semibold mt-0.5">Perlu perhatian</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: AKSI HARI INI & PERUBAHAN HARGA TERBESAR (C5) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    
+    <!-- AKSI HARI INI -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Aksi Hari Ini</h3>
+              <p class="text-[11px] text-slate-500">Rekomendasi taktis berdasarkan pergerakan kompetitor</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Prioritas Sales</span>
+        </div>
+
+        <div id="action-items-container" class="mt-4 space-y-3">
+          <!-- Rendered dynamically -->
+          <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/60 text-center text-xs text-slate-400">
+            <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menganalisis rekomendasi pasar...
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <span class="text-slate-400 text-[11px]">Dianalisis dari riwayat komparasi harga</span>
+        <a href="/comparator" class="text-blue-600 hover:text-blue-800 font-semibold text-[11px] flex items-center">
+          Jalankan Riset Tambahan <i class="fa-solid fa-arrow-right ml-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- PERUBAHAN HARGA TERBESAR (C5: Bar Divergen) -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-right-left"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Perubahan Harga Terbesar (C5)</h3>
+              <p class="text-[11px] text-slate-500">Divergensi harga 24 jam / 7 hari kompetitor teratas</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Ambang &ge; 5%</span>
+        </div>
+
+        <div class="h-56 relative mt-4">
+          <canvas id="c5MoversChart"></canvas>
+        </div>
+      </div>
+
+      <div class="mt-2 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="flex items-center space-x-3">
+          <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span> Turun (Peluang/Tekanan)</span>
+          <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5"></span> Naik</span>
+        </span>
+        <a href="/analytics" class="text-blue-600 hover:text-blue-800 font-semibold">Buka Tren Detail &rarr;</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: POSISI HARGA KITA (C2) & DISTRIBUSI HARGA (C3) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    
+    <!-- C2: POSISI HARGA KITA -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 id="c2-headline-title" class="text-sm font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-ranking-star text-indigo-600 mr-2"></i> Posisi Harga Kita vs Kompetitor (C2)
+            </h3>
+            <p id="c2-headline-sub" class="text-[11px] text-slate-500 mt-0.5">Peringkat harga per satuan (KITA diberi warna aksen)</p>
+          </div>
+          <a href="/own-products" class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+            Kelola SKU &rarr;
+          </a>
+        </div>
+
+        <div id="c2-container" class="mt-4">
+          <div class="h-64 relative">
+            <canvas id="c2RankingChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Onboarding placeholder if no own products uploaded yet -->
+        <div id="c2-onboarding" class="hidden mt-4 p-5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 text-center">
+          <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2 text-sm">
+            <i class="fa-solid fa-box-open"></i>
+          </div>
+          <h4 class="text-xs font-bold text-slate-800">Belum ada SKU Produk Kita terdaftar</h4>
+          <p class="text-[11px] text-slate-500 max-w-sm mx-auto mt-1 mb-3">
+            Daftarkan SKU produk internal Anda agar dashboard dapat menghitung posisi persentil dan selisih harga terhadap kompetitor secara otomatis.
+          </p>
+          <a href="/own-products" class="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+            <i class="fa-solid fa-plus mr-1.5"></i> Tambah SKU Produk Kita
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="flex items-center space-x-2">
+          <span class="w-3 h-3 rounded bg-blue-800 inline-block"></span>
+          <span class="font-bold text-slate-700">Produk Kita</span>
+          <span class="w-3 h-3 rounded bg-slate-300 inline-block ml-2"></span>
+          <span>Kompetitor</span>
+        </span>
+        <span class="text-slate-400">Normalisasi otomatis per satuan</span>
+      </div>
+    </div>
+
+    <!-- C3: DISTRIBUSI HARGA PASAR (Histogram & Box Plot Stats) -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-chart-column text-emerald-600 mr-2"></i> Distribusi Harga Pasar (C3)
+            </h3>
+            <p id="c3-samples-label" class="text-[11px] text-slate-500 mt-0.5">Sebaran listing dan rentang harga wajar</p>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Box Plot Stats</span>
+        </div>
+
+        <!-- 5-Number Summary Stats Strip -->
+        <div class="grid grid-cols-5 gap-2 mt-4 text-center">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[9px] font-bold text-slate-400 uppercase">Min</p>
+            <p id="box-min" class="text-xs font-bold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[9px] font-bold text-slate-400 uppercase">P25</p>
+            <p id="box-p25" class="text-xs font-bold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="p-2 rounded-xl bg-blue-50/70 border border-blue-200/60">
+            <p class="text-[9px] font-bold text-blue-700 uppercase">Median</p>
+            <p id="box-median" class="text-xs font-bold text-blue-900 mt-0.5">-</p>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[9px] font-bold text-slate-400 uppercase">P75</p>
+            <p id="box-p75" class="text-xs font-bold text-slate-800 mt-0.5">-</p>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[9px] font-bold text-slate-400 uppercase">Maks</p>
+            <p id="box-max" class="text-xs font-bold text-slate-800 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <div class="h-44 relative mt-3">
+          <canvas id="c3DistributionChart"></canvas>
+        </div>
+      </div>
+
+      <div class="mt-2 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="text-slate-500">Rentang Wajar: <span id="fair-price-range" class="font-bold text-slate-800">-</span></span>
+        <span class="text-slate-400">P25 &ndash; P75 Pasar</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 4: KOMPETITOR YANG DIPANTAU (TABLE) -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center">
+          <i class="fa-solid fa-store text-slate-700 mr-2"></i> Kompetitor Terpantau &amp; Pemetaan Pasar
+        </h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">Listing harga kompetitor terhubung dari database scraping terbaru</p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/comparator" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition">
+          <i class="fa-solid fa-magnifying-glass mr-1"></i> Riset Baru
+        </a>
+        <button onclick="loadDashboardAll()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 font-semibold text-xs transition">
+          <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50/80 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
+          <tr>
+            <th class="px-5 py-3">Platform</th>
+            <th class="px-4 py-3">Toko &amp; Lokasi</th>
+            <th class="px-4 py-3">Nama Listing Produk</th>
+            <th class="px-4 py-3">Harga Bersih</th>
+            <th class="px-4 py-3">Harga / Satuan</th>
+            <th class="px-4 py-3 text-center">Selisih vs Median</th>
+            <th class="px-4 py-3 text-center">Terjual</th>
+            <th class="px-4 py-3 text-center">Rating</th>
+            <th class="px-4 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="dash-competitors-tbody" class="divide-y divide-slate-100">
+          <tr>
+            <td colspan="9" class="px-5 py-8 text-center text-slate-400">Memuat data kompetitor...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

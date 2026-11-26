@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Kompetitor - APS Intelligence{% endblock %}
+{% block header_title %}Profil Kompetitor{% endblock %}
+{% block header_subtitle %}Analisis kekuatan seller, sebaran wilayah, dan toko kunci yang dipantau{% endblock %}
+{% block csv_context_name %}Daftar Kompetitor Terpantau{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- TOP SUMMARY CARDS -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Seller Terpantau</p>
+        <h3 id="stat-total-stores" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Dari rekaman database</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-store"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kompetitor Kunci (Starred)</p>
+        <h3 id="stat-starred-stores" class="text-2xl font-bold text-amber-600 mt-1">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Dipantau prioritas harian</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-star"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Official / Mall Sellers</p>
+        <h3 id="stat-official-stores" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Distributor resmi</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-shield-check"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sebaran Kota Utama</p>
+        <h3 id="stat-top-city" class="text-xl font-bold text-slate-900 mt-1 truncate max-w-[130px]">-</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Basis seller terbanyak</p>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-location-dot"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER & SEARCH BAR -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="relative w-full sm:w-80">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input type="text" id="competitor-search" oninput="filterCompetitorTable()" placeholder="Cari nama toko atau kota..." 
+             class="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl pl-9 pr-3 py-2 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+
+    <div class="flex items-center space-x-2.5 w-full sm:w-auto justify-end">
+      <select id="filter-store-tier" onchange="filterCompetitorTable()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        <option value="all">Semua Jenis Toko</option>
+        <option value="official">Official / Mall</option>
+        <option value="power">Power Merchant</option>
+      </select>
+      <button onclick="loadCompetitors()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition">
+        <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- COMPETITOR STORES TABLE -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Daftar Seller &amp; Profil Toko</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">Klik bintang untuk menandai sebagai kompetitor kunci harian</p>
+      </div>
+      <span id="stores-count-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600">0 Toko</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50/80 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
+          <tr>
+            <th class="px-4 py-3 text-center w-12">Pin</th>
+            <th class="px-4 py-3">Nama Toko &amp; Jenis</th>
+            <th class="px-4 py-3">Kota / Lokasi</th>
+            <th class="px-4 py-3">Platform</th>
+            <th class="px-4 py-3 text-center">Jumlah Produk</th>
+            <th class="px-4 py-3">Rentang Harga</th>
+            <th class="px-4 py-3 text-center">Rating</th>
+            <th class="px-4 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="competitors-tbody" class="divide-y divide-slate-100">
+          <tr><td colspan="8" class="px-5 py-8 text-center text-slate-400">Memuat profil kompetitor...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL DETAIL TOKO -->
+<div id="modal-store-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+    <!-- Modal Header -->
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-base font-bold" id="modal-store-initials">
+          TO
+        </div>
+        <div>
+          <h3 id="modal-store-name" class="text-sm font-bold text-slate-900">Nama Toko</h3>
+          <p id="modal-store-sub" class="text-[11px] text-slate-500">Official Store · Jakarta Barat</p>
+        </div>
+      </div>
+      <button onclick="closeStoreModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-5 overflow-y-auto space-y-4">
+      <div class="grid grid-cols-3 gap-3">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Katalog Terdeteksi</p>
+          <p id="modal-store-count" class="text-sm font-bold text-slate-900 mt-0.5">0 SKU</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Rata-rata Harga</p>
+          <p id="modal-store-avg" class="text-sm font-bold text-slate-900 mt-0.5">Rp 0</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Harga Termurah</p>
+          <p id="modal-store-min" class="text-sm font-bold text-emerald-600 mt-0.5">Rp 0</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold text-slate-900 mb-2">Daftar Produk yang Dijual Seller Ini</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-semibold text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Produk</th>
+                <th class="px-4 py-2.5">Harga</th>
+                <th class="px-4 py-2.5">Harga/Satuan</th>
+                <th class="px-4 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="modal-products-tbody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="p-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
+      <button id="modal-btn-star" onclick="toggleStarFromModal()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center">
+        <i class="fa-regular fa-star mr-1.5"></i> Tandai Toko Kunci
+      </button>
+      <button onclick="closeStoreModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/competitors.js"></script>
+{% endblock %}

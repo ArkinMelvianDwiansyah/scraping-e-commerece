@@ -1,0 +1,8 @@
+{
+  "_comment": "Panduan: Salin cookie dari browser setelah login Shopee (bisa via ekstensi Cookie-Editor atau DevTools Application -> Cookies) ke file ini dengan nama 'shopee_cookies.json'",
+  "SPC_EC": "MASUKKAN_NILAI_SPC_EC_DISINI",
+  "SPC_F": "MASUKKAN_NILAI_SPC_F_DISINI",
+  "SPC_SI": "MASUKKAN_NILAI_SPC_SI_DISINI",
+  "SPC_U": "MASUKKAN_NILAI_SPC_U_DISINI",
+  "shopee_token": "MASUKKAN_NILAI_SHOPEE_TOKEN_DISINI"
+}

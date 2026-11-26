@@ -1,0 +1,18 @@
+{
+  "name": "scraping-aps",
+  "version": "1.0.0",
+  "description": "APS Platform Frontend Assets",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i aps/web/static/css/input.css -o aps/web/static/css/tailwind.css --minify",
+    "watch:css": "npx @tailwindcss/cli -i aps/web/static/css/input.css -o aps/web/static/css/tailwind.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

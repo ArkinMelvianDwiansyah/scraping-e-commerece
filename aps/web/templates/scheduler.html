@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Auto-Scrape Jam 06:00 - APS Intelligence{% endblock %}
+{% block header_title %}Auto-Scrape Harian (06:00 WIB){% endblock %}
+{% block header_subtitle %}Otomasi penarikan harga pagi hari untuk seluruh produk komoditas pantauan{% endblock %}
+{% block csv_context_name %}Log Eksekusi Scheduler{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- HERO STATUS BANNER -->
+  <div class="bg-gradient-to-r from-slate-900 to-indigo-950 p-6 rounded-3xl text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div class="space-y-1.5">
+      <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="sched-hero-status">Scheduler Aktif: Jam 06:00 WIB</span>
+      </div>
+      <h2 class="text-xl font-bold tracking-tight">Otomasi Pembaruan Harga Pagi</h2>
+      <p class="text-xs text-slate-300 max-w-xl leading-relaxed">
+        Sistem secara otomatis mengeksekusi scraping multi-marketplace setiap pukul 06:00 WIB pagi hari sebelum jam operasional tim sales dimulai. Data langsung disajikan di Ringkasan Sales.
+      </p>
+    </div>
+
+    <div class="flex items-center space-x-3 shrink-0">
+      <button onclick="triggerManualRun()" id="btn-trigger-sched" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-lg transition flex items-center">
+        <i class="fa-solid fa-play mr-2"></i> Jalankan Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- GRID: CONFIG & STATUS -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+    <!-- 1. CONFIGURATION CARD -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
+      <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-100">
+        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Pengaturan Jadwal</h3>
+          <p class="text-[11px] text-slate-500">Konfigurasi cron timer harian</p>
+        </div>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Status Otomasi</label>
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-xs font-semibold text-slate-800" id="label-toggle-active">Aktif (Enabled)</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="sched-is-active" class="sr-only peer" checked onchange="saveSchedulerConfig()">
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Jam Eksekusi Harian</label>
+          <input type="text" id="sched-cron-time" value="06:00" placeholder="06:00" 
+                 class="w-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <p class="text-[10px] text-slate-400 mt-1">Zona Waktu: Asia/Jakarta (WIB)</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/60 text-[11px] text-blue-800 space-y-1">
+          <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Target Eksekusi:</p>
+          <p class="text-blue-700 leading-relaxed">
+            Menyasar seluruh komoditas yang terdaftar pada menu <strong>Produk Pantauan (Watch Items)</strong>.
+          </p>
+        </div>
+
+        <button onclick="saveSchedulerConfig()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition">
+          Simpan Perubahan
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. LAST RUN & PERFORMANCE METRICS -->
+    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Riwayat &amp; Status Eksekusi Terakhir</h3>
+              <p class="text-[11px] text-slate-500">Hasil putaran scraping harian terakhir</p>
+            </div>
+          </div>
+          <span id="sched-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            SUCCESS (200 OK)
+          </span>
+        </div>
+
+        <!-- 3 Performance Metric Blocks -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Waktu Eksekusi Terakhir</p>
+            <h4 id="metric-last-run" class="text-sm font-bold text-slate-900 mt-1">-</h4>
+            <p class="text-[10px] text-slate-400 mt-0.5">WIB</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Produk Berhasil Diambil</p>
+            <h4 id="metric-items-count" class="text-sm font-bold text-slate-900 mt-1">0 SKU</h4>
+            <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">100% Selesai</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Durasi Pengerjaan</p>
+            <h4 id="metric-duration" class="text-sm font-bold text-slate-900 mt-1">0.00 dtk</h4>
+            <p class="text-[10px] text-slate-400 mt-0.5">Scraper Engine Core</p>
+          </div>
+        </div>
+
+        <!-- Log Summary Box -->
+        <div class="mt-4">
+          <h4 class="text-xs font-bold text-slate-800 mb-1.5">Catatan Log Scheduler:</h4>
+          <div class="p-3.5 rounded-xl bg-slate-900 text-slate-300 font-mono text-xs leading-relaxed overflow-x-auto" id="sched-log-box">
+            [06:00:00] Memulai auto-scrape harian...
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Scheduler Engine: APS Background Task Runner</span>
+        <a href="/watch-items" class="text-blue-600 hover:text-blue-800 font-semibold text-xs">
+          Kelola Daftar Produk Pantauan &rarr;
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/scheduler.js"></script>
+{% endblock %}

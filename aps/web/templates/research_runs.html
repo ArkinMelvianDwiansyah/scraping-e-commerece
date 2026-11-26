@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Riset Pasar Tersimpan - APS Intelligence{% endblock %}
+{% block header_title %}Riset Pasar Tersimpan (Saved Research Runs){% endblock %}
+{% block header_subtitle %}Riwayat pencarian pasar massal yang tersimpan secara permanen untuk analisis ulang{% endblock %}
+{% block csv_context_name %}Riset Pasar{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+  
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h3 class="text-base font-bold text-slate-900 flex items-center">
+          <i class="fa-solid fa-folder-open text-amber-500 mr-2"></i> Daftar Riset Pasar Tersimpan
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Buka ulang hasil pencarian kemarin tanpa perlu melakukan scraping ulang ke marketplace.</p>
+      </div>
+
+      <a href="/comparator" class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition self-start sm:self-auto">
+        <i class="fa-solid fa-plus mr-1.5 text-xs text-emerald-400"></i> Buat Riset Baru
+      </a>
+    </div>
+
+    <!-- Table of Research Runs -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50/80 text-slate-600 font-semibold uppercase text-[10px] border-b border-slate-200">
+          <tr>
+            <th class="px-5 py-3.5">Nama Riset & Kata Kunci</th>
+            <th class="px-4 py-3.5">Tanggal</th>
+            <th class="px-4 py-3.5">Platform</th>
+            <th class="px-4 py-3.5 text-center">Jumlah Listing</th>
+            <th class="px-4 py-3.5">Harga Termurah</th>
+            <th class="px-4 py-3.5">Median Pasar</th>
+            <th class="px-4 py-3.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="research-runs-tbody" class="divide-y divide-slate-100 bg-white">
+          <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Memuat riwayat riset tersimpan...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL: BUKA DETAIL & ANALISIS LENGKAP RISET TERSIMPAN -->
+<div id="research-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 hidden">
+  <div class="bg-white rounded-2xl max-w-6xl w-full p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+    
+    <!-- Modal Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h3 id="rdm-title" class="text-base font-bold text-slate-900 leading-snug">Judul Riset</h3>
+            <span id="rdm-platform-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">TOKOPEDIA</span>
+          </div>
+          <p id="rdm-subtitle" class="text-xs text-slate-500 mt-0.5">Memuat informasi riset...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 self-end sm:self-auto">
+        <button onclick="downloadResearchRunCSV()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-2xs inline-flex items-center">
+          <i class="fa-solid fa-file-excel text-emerald-600 mr-1.5"></i> Unduh CSV
+        </button>
+        <button onclick="closeResearchDetailModal()" class="text-slate-400 hover:text-slate-700 text-lg p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. METRIC STAT CARDS (4 STATS: TOTAL, TERMURAH, MEDIAN & RATA-RATA, TERTINGGI) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Listing Tersimpan</p>
+        <h4 id="rdm-stat-count" class="text-xl font-bold text-slate-900 mt-0.5">0</h4>
+        <p class="text-[10px] text-emerald-600 font-medium mt-1">Data Hasil Scraping</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Harga Termurah</p>
+        <h4 id="rdm-stat-min" class="text-xl font-bold text-emerald-600 mt-0.5">Rp 0</h4>
+        <p id="rdm-stat-min-store" class="text-[10px] text-slate-500 truncate mt-1">-</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Median / Rata-rata</p>
+        <h4 id="rdm-stat-median" class="text-xl font-bold text-slate-900 mt-0.5">Rp 0</h4>
+        <p id="rdm-stat-avg" class="text-[10px] text-slate-500 font-mono mt-1">Rata-rata: Rp 0</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Harga Tertinggi</p>
+        <h4 id="rdm-stat-max" class="text-xl font-bold text-slate-900 mt-0.5">Rp 0</h4>
+        <p class="text-[10px] text-slate-400 mt-1">Plafon harga pasar</p>
+      </div>
+    </div>
+
+    <!-- 2. GRAFIK DISTRIBUSI HARGA PASAR (CHART.JS) -->
+    <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h4 class="text-xs font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-chart-column text-emerald-600 mr-2"></i> Grafik Distribusi Harga Pasar (Top 15 Listing Termurah)
+          </h4>
+          <p class="text-[11px] text-slate-400 mt-0.5">Visualisasi kurva harga termurah per toko & perbandingan harga per satuan</p>
+        </div>
+        <div class="flex items-center space-x-3 text-[11px] text-slate-500">
+          <span class="inline-flex items-center"><span class="w-3 h-3 rounded-xs bg-emerald-500 mr-1.5"></span> Tokopedia</span>
+          <span class="inline-flex items-center"><span class="w-3 h-3 rounded-xs bg-orange-500 mr-1.5"></span> Shopee</span>
+          <span class="inline-flex items-center"><span class="w-3 h-0.5 bg-indigo-500 mr-1.5"></span> Harga Kemasan</span>
+        </div>
+      </div>
+      <div class="h-44 sm:h-52 w-full relative">
+        <canvas id="rdm-distribution-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- 3. FILTER CEPAT & KONTROL LISTING -->
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative w-48 sm:w-60">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input type="text" id="rdm-search-input" oninput="filterRdmTable()" placeholder="Cari nama produk / toko..." 
+                 class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900">
+        </div>
+        <select id="rdm-city-filter" onchange="filterRdmTable()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700">
+          <option value="ALL">Semua Kota</option>
+        </select>
+        <label class="inline-flex items-center space-x-1.5 cursor-pointer ml-1">
+          <input type="checkbox" id="rdm-hide-sachet" onchange="filterRdmTable()" class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+          <span class="text-xs text-slate-600 font-medium">Hide Sachet</span>
+        </label>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <span class="text-[11px] text-slate-500">Urutkan:</span>
+        <select id="rdm-sort-by" onchange="filterRdmTable()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800">
+          <option value="price_asc">Harga Termurah</option>
+          <option value="price_desc">Harga Termahal</option>
+          <option value="unit_price_asc">Harga/Satuan Termurah</option>
+          <option value="sold_desc">Terlaris (Penjualan)</option>
+          <option value="rating_desc">Rating Tertinggi</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 4. TABLE OF CACHED ITEMS -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200/80 max-h-[50vh]">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-600 font-semibold uppercase text-[10px] border-b border-slate-200 sticky top-0 z-10">
+          <tr>
+            <th class="px-3.5 py-3 text-center w-10">No</th>
+            <th class="px-3.5 py-3">Platform</th>
+            <th class="px-4 py-3">Nama Produk</th>
+            <th class="px-4 py-3 cursor-pointer hover:text-slate-900" onclick="toggleRdmSort('price')">Harga Bersih <i class="fa-solid fa-sort text-[9px] ml-0.5"></i></th>
+            <th class="px-4 py-3 cursor-pointer hover:text-slate-900" onclick="toggleRdmSort('unit_price')">Harga/Satuan <i class="fa-solid fa-sort text-[9px] ml-0.5"></i></th>
+            <th class="px-3.5 py-3">Terjual</th>
+            <th class="px-3.5 py-3">Rating</th>
+            <th class="px-4 py-3">Toko & Lokasi</th>
+            <th class="px-3.5 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="rdm-items-tbody" class="divide-y divide-slate-100 bg-white">
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+      <span id="rdm-footer-count" class="text-xs text-slate-400 font-medium">Menampilkan 0 produk</span>
+      <button onclick="closeResearchDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition">
+        Tutup
+      </button>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/research_runs.js"></script>
+{% endblock %}

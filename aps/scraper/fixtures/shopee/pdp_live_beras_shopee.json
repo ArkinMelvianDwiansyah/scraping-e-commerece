@@ -1,0 +1,37 @@
+{
+  "error": null,
+  "error_msg": null,
+  "data": {
+    "itemid": 21873918231,
+    "shopid": 48920194,
+    "name": "Beras Sania Premium 5kg - Beras Pulen Wangi Kualitas Super",
+    "description": "Beras Sania Premium diproses dengan teknologi modern higienis. Butiran utuh, putih alami tanpa pemutih dan pengawet buatan.",
+    "price": 10500000000,
+    "price_before_discount": 12000000000,
+    "raw_discount": 12,
+    "historical_sold": 1850,
+    "item_rating": {
+      "rating_star": 4.9,
+      "rating_count": [10, 5, 15, 50, 1770]
+    },
+    "stock": 450,
+    "brand": "Sania",
+    "weight": 5.0,
+    "categories": [
+      {"catid": 100629, "display_name": "Makanan & Minuman"},
+      {"catid": 100630, "display_name": "Kebutuhan Pokok"},
+      {"catid": 100631, "display_name": "Beras"}
+    ],
+    "images": [
+      "https://down-id.img.susercontent.com/file/id-11134207-7r98o-lsi8d9f.jpg"
+    ],
+    "min_purchase_limit": 1,
+    "tier_variations": [],
+    "shop_info": {
+      "name": "Sania Official Store",
+      "shop_location": "Kota Jakarta Barat",
+      "is_shopee_verified": true,
+      "is_official_shop": true
+    }
+  }
+}

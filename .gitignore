@@ -1,0 +1,28 @@
+# Python Cache & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Node Dependencies
+node_modules/
+
+# User Session, Cookies & Secrets (NEVER COMMIT)
+.env
+shopee_cookies.json
+shopee_storage_state.json
+shopee_session_profile/
+.playwright/
+
+# Local Databases, Backups & Generated Artifacts
+*.db
+*.sqlite
+*.sqlite3
+backups/
+snapshots/
+scratch/
+hasil_komparasi_harga.csv
+hasil_scrape_terakhir.json
+*.log

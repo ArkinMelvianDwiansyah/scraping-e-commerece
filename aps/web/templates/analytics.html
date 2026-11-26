@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Tren Harga &amp; Riset Kompetitor - APS Intelligence{% endblock %}
+{% block header_title %}Tren Harga &amp; Analisis Riset Kompetitor{% endblock %}
+{% block header_subtitle %}Grafik perbandingan harga antar toko riset, tren median historis, kuadran daya saing, dan sebaran kota — semuanya dari data asli database{% endblock %}
+{% block csv_context_name %}Data Analitik Tren Pasar{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- TOP FILTER BAR -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center">
+        <i class="fa-solid fa-sliders text-emerald-600 mr-1.5"></i> Filter Data Grafik (Pilih Riset &amp; SKU Pembanding)
+      </p>
+      <span id="analytics-active-scope" class="text-[11px] font-medium text-slate-500">Memuat ringkasan data...</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+      <select id="analytics-filter-source" onchange="onAnalyticsSourceChange()"
+              class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <option value="all">Semua Sumber (Riset + Watch)</option>
+        <option value="research">Khusus Hasil Riset Kompetitor</option>
+        <option value="watch">Khusus Pantauan Watch Items</option>
+      </select>
+
+      <select id="analytics-filter-run" onchange="renderDedicatedAnalytics()"
+              class="lg:col-span-2 bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <option value="all">Semua Sesi Riset Tersimpan</option>
+        <option value="latest">Sesi Riset Terbaru Saja</option>
+      </select>
+
+      <select id="analytics-filter-own" onchange="renderDedicatedAnalytics()"
+              class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <option value="auto">Pembanding: SKU Kita Otomatis</option>
+        <option value="none">Tanpa Garis Harga Kita</option>
+      </select>
+
+      <select id="analytics-filter-period" onchange="renderDedicatedAnalytics()"
+              class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        <option value="30d">30 Hari Terakhir</option>
+        <option value="7d">7 Hari Terakhir</option>
+        <option value="all">Semua Waktu</option>
+      </select>
+
+      <div class="flex items-center space-x-2">
+        <select id="analytics-filter-unit" onchange="renderDedicatedAnalytics()"
+                class="flex-1 bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <option value="auto">Semua Satuan</option>
+          <option value="KG">KG</option>
+          <option value="LITER">LITER</option>
+          <option value="PCS">PCS</option>
+        </select>
+
+        <button type="button" onclick="renderDedicatedAnalytics()" title="Muat Ulang Grafik"
+                class="px-3 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 KARTU RINGKASAN CEPAT (MEMUDAHKAN BACA ANGKA TANPA BINGUNG) -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sampel &amp; Toko Dianalisis</p>
+      <h3 id="an-kpi-samples" class="text-xl font-bold text-slate-900">0 Data</h3>
+      <p id="an-kpi-samples-sub" class="text-[11px] text-slate-500">0 toko terdeteksi</p>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Median &amp; Harga Wajar (P25-P75)</p>
+      <h3 id="an-kpi-median" class="text-xl font-bold text-blue-600">Rp 0</h3>
+      <p id="an-kpi-range" class="text-[11px] text-slate-500">Rentang wajar: -</p>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Posisi SKU Kita vs Pasar</p>
+      <h3 id="an-kpi-our" class="text-xl font-bold text-emerald-600">-</h3>
+      <p id="an-kpi-our-sub" class="text-[11px] text-slate-500 truncate">Pilih SKU untuk membandingkan</p>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kompetitor Paling Agresif</p>
+      <h3 id="an-kpi-topcomp" class="text-lg font-bold text-amber-600 truncate">-</h3>
+      <p id="an-kpi-topcomp-sub" class="text-[11px] text-slate-500 truncate">Menunggu data toko</p>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CHART BARU: PERBANDINGAN HARGA TOKO KOMPETITOR HASIL RISET              -->
+  <!-- ======================================================================= -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3">
+      <div>
+        <div class="flex items-center space-x-2">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-store text-emerald-600 mr-2"></i> Perbandingan Harga Kompetitor (Hasil Riset &amp; Pantauan)
+          </h3>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Riset Kompetitor</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          Membandingkan rata-rata harga jual antar 12 toko kompetitor teratas terhadap garis acuan harga SKU kita
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <select id="analytics-comp-sort" onchange="renderDedicatedAnalytics()"
+                class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-1.5 focus:outline-none">
+          <option value="cheapest">Urutkan: Termurah Dulu (★ Prioritas)</option>
+          <option value="most_sold">Urutkan: Penjualan Tertinggi</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Panduan Cara Baca Singkat -->
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start space-x-2.5 text-[11px] text-slate-600 leading-relaxed">
+      <i class="fa-solid fa-circle-info text-blue-500 mt-0.5 shrink-0"></i>
+      <div id="comp-chart-guide">
+        <strong>Cara baca grafik:</strong> Batang memanjang ke kanan menunjukkan harga rata-rata toko tersebut.
+        <span class="text-rose-600 font-semibold">Batang merah</span> = harga toko lebih murah dari SKU kita (waspada undercut);
+        <span class="text-emerald-700 font-semibold">Batang hijau/biru</span> = harga kita masih lebih kompetitif. Arahkan mouse ke batang untuk melihat kota, rating, dan total terjual.
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 h-80 relative">
+        <canvas id="competitorResearchChart"></canvas>
+      </div>
+
+      <div class="lg:col-span-5 border border-slate-200/80 rounded-xl overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-700">Rincian Angka Kompetitor</span>
+          <a href="/competitors" class="text-[11px] font-semibold text-emerald-700 hover:underline">Semua Toko &rarr;</a>
+        </div>
+        <div id="competitor-mini-table" class="divide-y divide-slate-100 max-h-72 overflow-y-auto text-xs">
+          <p class="p-4 text-slate-400 text-center">Memuat data kompetitor...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ROW 2: CHART C4 (TREN MEDIAN REAL PER TANGGAL / SESI)                   -->
+  <!-- ======================================================================= -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900 flex items-center">
+          <i class="fa-solid fa-chart-area text-blue-600 mr-2"></i> Tren Median Harga Pasar &amp; Rentang Wajar P25-P75 (C4)
+        </h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          Dihitung langsung dari catatan histori tanggal &amp; jam riset/scrape asli (bukan kurva simulasi)
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold">
+        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 mr-1.5"></span> Median Pasar</span>
+        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-blue-200 mr-1.5"></span> Area Wajar P25–P75</span>
+        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span> Target Harga Kita</span>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100 flex items-start space-x-2.5 text-[11px] text-slate-700 leading-relaxed">
+      <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+      <div id="c4-chart-guide">
+        <strong>Cara baca grafik:</strong> Garis biru solid adalah harga tengah pasar per tanggal. Pita biru muda adalah batas harga normal 50% pasar (25% termurah sampai 25% termahal). Jika garis putus-putus hijau (SKU kita) berada di dalam atau di bawah pita biru, harga kita kompetitif.
+      </div>
+    </div>
+
+    <div class="h-72 relative">
+      <canvas id="c4MedianBandChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ROW 3: CHART C6 (KUADRAN HARGA VS PENJUALAN) & CHART C8 (WILAYAH)       -->
+  <!-- ======================================================================= -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- CHART C6: 4 KUADRAN DAYA SAING -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 space-y-4 flex flex-col justify-between">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-arrows-split-up-and-left text-emerald-600 mr-2"></i> Peta 4 Kuadran: Harga vs Terjual (C6)
+            </h3>
+            <p id="c6-threshold-subtitle" class="text-[11px] text-slate-500 mt-0.5">Garis batas otomatis mengikuti Median Harga &amp; Median Terjual saat ini</p>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Scatter Plot</span>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 leading-relaxed">
+          <strong>Cara baca:</strong> Makin ke <strong>kiri</strong> = makin murah, makin ke <strong>atas</strong> = makin laris terjual. Fokus awasi titik <span class="text-emerald-700 font-bold">hijau (kiri-atas)</span> karena toko tersebut paling murah sekaligus laris.
+        </div>
+
+        <div class="h-72 relative">
+          <canvas id="c6QuadrantChart"></canvas>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[10px] text-slate-600">
+        <div class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200/70 flex items-center justify-between">
+          <span><strong class="text-emerald-800">Q1: Murah &amp; Laku</strong><br><span class="text-slate-500">Pesaing paling kuat</span></span>
+          <span id="c6-cnt-q1" class="text-sm font-bold text-emerald-700">0</span>
+        </div>
+        <div class="p-2 rounded-lg bg-blue-50/70 border border-blue-200/70 flex items-center justify-between">
+          <span><strong class="text-blue-800">Q2: Mahal &amp; Laku</strong><br><span class="text-slate-500">Brand / Official kuat</span></span>
+          <span id="c6-cnt-q2" class="text-sm font-bold text-blue-700">0</span>
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <span><strong class="text-slate-700">Q3: Murah &amp; Sepi</strong><br><span class="text-slate-500">Toko baru / minim ulasan</span></span>
+          <span id="c6-cnt-q3" class="text-sm font-bold text-slate-700">0</span>
+        </div>
+        <div class="p-2 rounded-lg bg-rose-50/70 border border-rose-200/70 flex items-center justify-between">
+          <span><strong class="text-rose-800">Q4: Mahal &amp; Sepi</strong><br><span class="text-slate-500">Peluang direbut</span></span>
+          <span id="c6-cnt-q4" class="text-sm font-bold text-rose-700">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART C8: SEBARAN WILAYAH / KOTA SELLER -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 space-y-4 flex flex-col justify-between">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-map-location-dot text-amber-600 mr-2"></i> Sebaran Wilayah Kota Seller &amp; Rata-Rata Harga (C8)
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Menampilkan Top 8 kota asal toko terbanyak beserta harga rata-rata kotanya</p>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Geografis</span>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 leading-relaxed">
+          <strong>Cara baca:</strong> Semakin panjang batang, semakin banyak listing/toko berasal dari kota tersebut. Arahkan kursor ke batang untuk membandingkan harga rata-rata antar wilayah.
+        </div>
+
+        <div class="h-72 relative">
+          <canvas id="c8CityBarChart"></canvas>
+        </div>
+      </div>
+
+      <div id="c8-city-summary" class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Basis pengiriman seller kompetitor</span>
+        <span class="text-slate-400">Riset + Pantauan</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/analytics.js"></script>
+{% endblock %}

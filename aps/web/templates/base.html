@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}APS Intelligence - Platform Riset & Komparasi Pasar{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  
+  <!-- Tailwind CSS Lokal (Built without CDN) -->
+  <link rel="stylesheet" href="/static/css/tailwind.css">
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full text-slate-800 flex flex-col md:flex-row antialiased overflow-hidden">
+
+  <!-- ========================================================================= -->
+  <!-- LEFT SIDEBAR                                                              -->
+  <!-- ========================================================================= -->
+  <aside class="w-full md:w-64 lg:w-72 bg-white border-r border-slate-200/80 flex flex-col flex-shrink-0 z-20 h-full">
+    
+    <!-- Workspace Selector Header -->
+    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm font-bold text-sm">
+          <i class="fa-solid fa-chart-simple text-emerald-400"></i>
+        </div>
+        <div class="text-left">
+          <div class="flex items-center space-x-1.5">
+            <h2 class="text-sm font-bold text-slate-900 tracking-tight">APS Intelligence</h2>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium">PT. MAKA Procurement</p>
+        </div>
+      </div>
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="System Live"></span>
+    </div>
+
+    <!-- Quick Search Menu Bar -->
+    <div class="px-4 py-3">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"></i>
+        <input type="text" id="menu-search-input" onkeyup="filterSidebarMenu()" placeholder="Cari menu... /" 
+               class="w-full pl-8 pr-7 py-1.5 rounded-lg border border-slate-200 bg-slate-50/50 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400 focus:bg-white transition">
+        <span class="absolute right-2.5 top-2 px-1.5 py-0.2 rounded text-[10px] font-medium bg-slate-200/60 text-slate-500">/</span>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-3 py-2 space-y-5 overflow-y-auto text-xs font-medium" id="sidebar-nav">
+      
+      <!-- SECTION: UTAMA / SALES OVERVIEW -->
+      <div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utama</p>
+        <div class="space-y-1">
+          <a href="/dashboard" id="btn-tab-dashboard" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'dashboard' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-table-cells-large {% if page_name == 'dashboard' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Ringkasan Sales</span>
+            </span>
+          </a>
+
+          <a href="/own-products" id="btn-tab-own-products" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'own_products' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-box-open {% if page_name == 'own_products' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Produk Kita (SKU)</span>
+            </span>
+            <span id="badge-own-count" class="px-1.5 py-0.2 rounded-md bg-blue-50 text-[10px] font-semibold text-blue-700">0</span>
+          </a>
+
+          <a href="/alerts" id="btn-tab-alerts" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'alerts' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-triangle-exclamation {% if page_name == 'alerts' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Peringatan &amp; Alert</span>
+            </span>
+            <span id="badge-alerts-count" class="px-1.5 py-0.2 rounded-md bg-rose-50 text-[10px] font-bold text-rose-600">!</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- SECTION: RISET & PASAR -->
+      <div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Riset &amp; Kompetitor</p>
+        <div class="space-y-1">
+          <a href="/comparator" id="btn-tab-comparator" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'comparator' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-bolt {% if page_name == 'comparator' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Pencarian Keyword</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-[10px] font-semibold text-emerald-700 border border-emerald-200/60">Live</span>
+          </a>
+
+          <a href="/research-runs" id="btn-tab-research-runs" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'research_runs' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-folder-open {% if page_name == 'research_runs' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Riset Pasar Tersimpan</span>
+            </span>
+          </a>
+
+          <a href="/competitors" id="btn-tab-competitors" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'competitors' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-store {% if page_name == 'competitors' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Profil Kompetitor</span>
+            </span>
+          </a>
+
+          <a href="/analytics" id="btn-tab-analytics" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'analytics' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-chart-line {% if page_name == 'analytics' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Tren Harga</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-[10px] font-semibold text-blue-700 border border-blue-200/60">Chart</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- SECTION: PANTAUAN & OTOMASI -->
+      <div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pantauan &amp; Otomasi</p>
+        <div class="space-y-1">
+          <a href="/watch-items" id="btn-tab-watch-items" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'watch_items' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-bullseye {% if page_name == 'watch_items' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Produk Pantauan (Watch)</span>
+            </span>
+            <span id="badge-watch-count" class="px-1.5 py-0.2 rounded-md bg-slate-100 text-[10px] font-medium text-slate-600">0</span>
+          </a>
+
+          {% if is_admin %}
+          <a href="/scheduler" id="btn-tab-scheduler" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'scheduler' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-clock {% if page_name == 'scheduler' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Auto-Scrape Jam 06:00</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-[10px] font-semibold text-indigo-700">Admin</span>
+          </a>
+          {% endif %}
+
+          <a href="/audit-trail" id="btn-tab-audit-trail" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'audit_trail' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-clock-rotate-left {% if page_name == 'audit_trail' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>Riwayat Data</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- SECTION: ROADMAP FITUR (Hanya Tampil Jika Admin - PRD Task 0.5) -->
+      {% if is_admin %}
+      <div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Roadmap Fitur (Admin)</p>
+        <div class="space-y-1">
+          <button onclick="showComingSoon('Deteksi Anomali AI & Anti-Penipuan Varian', 'Sistem AI otomatis mendeteksi trik penjual yang memasang harga tidak masuk akal atau lonjakan harga drastis >50% terhadap harga pasar.')" 
+                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-shield-halved text-slate-400 w-4 text-center"></i>
+              <span>Deteksi Anomali AI</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Soon</span>
+          </button>
+
+          <button onclick="showComingSoon('Sentimen & Rating Review Pembeli', 'Analisis ulasan bintang 1-2 pembeli di e-commerce untuk mengevaluasi kualitas fisik barang komoditas dan keaslian produk sebelum procurement.')" 
+                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-face-smile text-slate-400 w-4 text-center"></i>
+              <span>Sentimen Ulasan</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Soon</span>
+          </button>
+
+          <button onclick="showComingSoon('Jadwal Scraping Otomatis Subuh (Cron)', 'Scheduler background Celery/Arq yang otomatis berjalan setiap jam 06:00 subuh WIB untuk mengambil harga komoditas acuan sebelum jam kerja operasional.')" 
+                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-calendar-check text-slate-400 w-4 text-center"></i>
+              <span>Auto-Scrape Jam 06:00</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Soon</span>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- SECTION: INTEGRASI & PENGATURAN -->
+      <div>
+        <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Integrasi & Pengaturan</p>
+        <div class="space-y-1">
+          <a href="{% block csv_export_url %}/api/v1/export/csv{% endblock %}" id="sidebar-export-csv" target="_blank" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-file-excel text-emerald-600 w-4 text-center"></i>
+              <span>Unduh CSV ({% block csv_context_name %}Audit Trail{% endblock %})</span>
+            </span>
+            <i class="fa-solid fa-download text-[10px] text-slate-400"></i>
+          </a>
+
+          {% if is_admin %}
+          <a href="/api-docs" id="btn-tab-api-docs" 
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'api_docs' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-network-wired {% if page_name == 'api_docs' %}text-amber-600{% else %}text-slate-400{% endif %} w-4 text-center"></i>
+              <span>REST API & ERP Docs</span>
+            </span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-blue-50 text-blue-700">v1</span>
+          </a>
+          {% endif %}
+
+          <!-- Cookie Shopee (User requested to keep active) -->
+          <button id="btn-sidebar-shopee-cookie" onclick="openShopeeCookieModal()" 
+                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 transition">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-key text-amber-500 w-4 text-center"></i>
+              <span>Cookie Shopee</span>
+            </span>
+            <span id="badge-shopee-status" class="px-1.5 py-0.5 rounded text-[9px] font-medium bg-slate-100 text-slate-500">Cek...</span>
+          </button>
+
+          <a href="/tutorial" id="btn-tab-tutorial"
+             class="w-full flex items-center justify-between px-3 py-2 rounded-xl transition {% if page_name == 'tutorial' %}text-amber-900 bg-amber-50/80 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70{% endif %}">
+            <span class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-book-open {% if page_name == 'tutorial' %}text-amber-600{% else %}text-emerald-600{% endif %} w-4 text-center"></i>
+              <span>Panduan &amp; Tutorial</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Guide</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Bottom User Profile Card -->
+    <div class="p-3 border-t border-slate-100 bg-slate-50/50 space-y-2">
+      <div class="p-2.5 rounded-xl bg-white border border-slate-200/70 shadow-sm flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg {% if is_admin %}bg-emerald-600{% else %}bg-blue-600{% endif %} text-white font-bold text-xs flex items-center justify-center shrink-0">
+            {% if is_admin %}AD{% else %}SL{% endif %}
+          </div>
+          <div class="text-left min-w-0">
+            <div class="text-xs font-semibold text-slate-900 leading-tight truncate">{{ current_user.name if current_user else 'PT. MAKA' }}</div>
+            <div class="text-[10px] text-slate-400 font-medium truncate">{{ current_user.email if current_user else ('Admin Procurement' if is_admin else 'Sales Intelligence') }}</div>
+          </div>
+        </div>
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold shrink-0 {% if is_admin %}bg-emerald-50 text-emerald-700 border border-emerald-200/60{% else %}bg-blue-50 text-blue-700 border border-blue-200/60{% endif %}">
+          {% if is_admin %}Admin{% else %}Sales{% endif %}
+        </span>
+      </div>
+      <a href="/logout" id="btn-logout"
+         class="w-full flex items-center justify-center space-x-1.5 py-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[11px] font-semibold text-slate-600 transition">
+        <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+        <span>Keluar ({{ 'Admin' if is_admin else 'Sales' }})</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTENT AREA                                                         -->
+  <!-- ========================================================================= -->
+  <div class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+    
+    <!-- TOP NAVBAR -->
+    <header class="h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between flex-shrink-0 z-10">
+      <div>
+        <h1 id="page-title" class="text-base font-bold text-slate-900 tracking-tight">{% block header_title %}Dashboard{% endblock %}</h1>
+        <p id="page-subtitle" class="text-[11px] text-slate-500 font-medium">{% block header_subtitle %}Intelijen harga komoditas pangan & sembako multi-marketplace{% endblock %}</p>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <!-- Live Status Indicators -->
+        <div class="hidden sm:flex items-center space-x-2 text-xs">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Tokopedia Live
+          </span>
+          <span id="pill-shopee-status" class="inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span> Shopee (Standby)
+          </span>
+        </div>
+
+        <!-- Date Pill -->
+        <div class="hidden lg:flex items-center space-x-1.5 px-3 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-600">
+          <i class="fa-regular fa-calendar text-slate-400"></i>
+          <span id="current-date-badge">22 November 2026</span>
+        </div>
+
+        <!-- Quick Onboarding Tour Button -->
+        <button type="button" id="btn-start-tour" onclick="startApsTour()"
+                class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition cursor-pointer"
+                title="Mulai Tur Spotlight Menu Kiri">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-[11px]"></i> Tur Cepat
+        </button>
+
+        <!-- Alert Notification Bell -->
+        <a href="/alerts" class="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition" title="Pusat Peringatan &amp; Alert Harga">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span id="header-alert-indicator" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+        </a>
+
+        <!-- Contextual CSV Export Button (PRD Task 0.6) -->
+        <a href="{% block top_csv_url %}/api/v1/export/csv{% endblock %}" id="header-export-csv" target="_blank" 
+           class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+          <i class="fa-solid fa-download mr-1.5 text-xs text-emerald-400"></i> Export CSV
+        </a>
+      </div>
+    </header>
+
+    <!-- CONTENT SCROLLABLE BODY -->
+    <main class="flex-1 overflow-y-auto p-6 space-y-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: SET SHOPEE COOKIE                                                 -->
+  <!-- ========================================================================= -->
+  <div id="shopee-cookie-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-3.5 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-key text-amber-500 mr-2"></i> Pengaturan Cookie Shopee
+          </h3>
+          <p class="text-[11px] text-slate-400">Untuk melewati verifikasi anti-bot (Traffic Shield) Shopee</p>
+        </div>
+        <button onclick="closeShopeeCookieModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <!-- OPSI 1: SCAN QR LANGSUNG DI SINI (TANPA BUKA BROWSER BARU) -->
+      <div class="p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/90 space-y-3">
+        <div class="flex items-start space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <i class="fa-solid fa-qrcode text-base"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-900">Cara Paling Mudah: Scan QR Langsung Disini</h4>
+            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+              Tanpa perlu buka browser baru atau F12! Klik tombol di bawah, lalu <strong>Scan QR via aplikasi Shopee di HP Anda</strong>. Sesi akan langsung tersimpan otomatis.
+            </p>
+          </div>
+        </div>
+
+        <button type="button" id="btn-auto-shopee" onclick="startInAppShopeeQR()" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-bold text-xs shadow-xs transition flex items-center justify-center space-x-2 cursor-pointer">
+          <i class="fa-solid fa-qrcode text-amber-200"></i>
+          <span id="btn-auto-shopee-text">Tampilkan QR Code Shopee</span>
+        </button>
+
+        <!-- Kontainer Live QR Code -->
+        <div id="shopee-qr-box" class="hidden bg-white rounded-xl border border-orange-200 p-3 flex flex-col items-center space-y-2.5 shadow-inner">
+          <img id="shopee-qr-img" src="" alt="Shopee QR Code" class="w-44 h-auto rounded-lg border border-slate-100 shadow-xs" />
+          <div class="flex items-center space-x-1.5 text-[11px] font-semibold text-amber-900 text-center" id="shopee-qr-status-wrap">
+            <i id="shopee-qr-spinner" class="fa-solid fa-spinner fa-spin text-orange-600"></i>
+            <span id="shopee-qr-status-text">Menunggu scan QR dari HP Anda...</span>
+          </div>
+          <div class="flex items-center space-x-2 pt-1">
+            <button type="button" onclick="refreshInAppShopeeQR()" class="px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 transition cursor-pointer">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Muat Ulang QR
+            </button>
+            <button type="button" id="btn-desktop-shopee" onclick="startDesktopShopeeLogin()" class="px-3 py-1 rounded-lg border border-orange-200 hover:bg-orange-50 text-[11px] font-semibold text-orange-700 transition cursor-pointer">
+              <i class="fa-solid fa-window-restore mr-1"></i> Buka Browser Desktop
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEPARATOR ATAU -->
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-slate-200 w-full"></div>
+        <span class="bg-white px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">atau tempel manual</span>
+      </div>
+
+      <form onsubmit="submitShopeeCookie(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">String Cookie / JSON</label>
+          <textarea id="shopee-cookie-input" rows="3" required placeholder="SPC_EC=xxxx; SPC_F=yyyy; SPC_SI=zzzz..." 
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:ring-1 focus:ring-slate-400 focus:outline-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end space-x-2">
+          <button type="button" onclick="closeShopeeCookieModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" id="btn-save-shopee-cookie" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+            Simpan Cookie Manual
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: ADD WATCH ITEM                                                     -->
+  <!-- ========================================================================= -->
+  <div id="add-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Tambah Produk Pantauan Baru</h3>
+          <p class="text-[11px] text-slate-400">Daftarkan link produk marketplace untuk diawasi harganya</p>
+        </div>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <form id="add-watch-item-form" onsubmit="submitAddWatchItem(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Label Deskriptif</label>
+          <input type="text" id="add-label" required placeholder="Contoh: Telur Ayam Negeri 1kg - Toko Segar"
+                 class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-slate-400 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Platform Marketplace</label>
+            <select id="add-marketplace" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-1 focus:ring-slate-400 focus:outline-none">
+              <option value="tokopedia">Tokopedia</option>
+              <option value="shopee">Shopee Indonesia</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Tipe Input</label>
+            <select id="add-input-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-1 focus:ring-slate-400 focus:outline-none">
+              <option value="URL">Link URL Produk</option>
+              <option value="KEYWORD">Kata Kunci</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">URL Produk / Kata Kunci</label>
+          <input type="text" id="add-target" required placeholder="https://www.tokopedia.com/... atau 'Beras 5kg'"
+                 class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-slate-400 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kategori Satuan</label>
+            <select id="add-unit-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-1 focus:ring-slate-400 focus:outline-none">
+              <option value="KG">KG (Kilogram)</option>
+              <option value="LITER">LITER</option>
+              <option value="PCS">PCS (Butir / Biji)</option>
+              <option value="GRAM">GRAM</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Jumlah Satuan</label>
+            <input type="number" step="0.1" id="add-unit-qty" value="1.0" required
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-slate-400 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" id="add-save-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+            Simpan Pantauan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: DETAIL INTELIJEN PRODUK, VARIAN & ULASAN (7 PILAR)                  -->
+  <!-- ========================================================================= -->
+  <div id="product-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center space-x-3.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg flex-shrink-0">
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span id="pdm-badge-platform" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">TOKOPEDIA</span>
+              <span id="pdm-satisfaction" class="text-[11px] font-semibold text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>100% Pembeli Puas</span>
+            </div>
+            <h3 id="pdm-title" class="text-sm font-bold text-slate-900 mt-1 leading-snug">Memuat judul produk...</h3>
+          </div>
+        </div>
+        <button onclick="closeProductDetailModal()" class="text-slate-400 hover:text-slate-700 text-lg p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Loading State inside Modal -->
+      <div id="pdm-loading" class="py-12 text-center space-y-3">
+        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-500"></i>
+        <p class="text-xs text-slate-500 font-medium">Sedang mengekstrak varian kemasan, spesifikasi, dan ulasan 7 pilar...</p>
+      </div>
+
+      <!-- Content State inside Modal -->
+      <div id="pdm-body" class="space-y-5 hidden">
+        
+        <!-- Top Info: Price & Store -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Harga Acuan Produk</p>
+            <div class="flex items-baseline space-x-2 mt-0.5">
+              <h2 id="pdm-price" class="text-2xl font-extrabold text-slate-900">Rp 0</h2>
+              <span id="pdm-price-range" class="text-xs text-slate-500 font-medium"></span>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <div class="text-left sm:text-right">
+              <p id="pdm-store-name" class="text-xs font-bold text-slate-800">Nama Toko</p>
+              <p id="pdm-store-city" class="text-[11px] text-slate-400">Kota</p>
+            </div>
+            <a id="pdm-btn-link" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition inline-flex items-center">
+              <span>Buka di Toko</span>
+              <i class="fa-solid fa-arrow-up-right-from-square ml-1.5 text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Section 1: Pilihan Varian & Ukuran Kemasan -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-layer-group text-blue-500 mr-2"></i> Pilihan Ukuran Kemasan & Varian Produk
+          </h4>
+          <div id="pdm-variants-container" class="space-y-2.5">
+            <!-- Dynamic variant groups -->
+          </div>
+        </div>
+
+        <!-- Section 2: Spesifikasi Produk -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-clipboard-list text-emerald-500 mr-2"></i> Spesifikasi Teknis Produk
+          </h4>
+          <div id="pdm-specs-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Dynamic specs -->
+          </div>
+        </div>
+
+        <!-- Section 3: Deskripsi Produk -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-900 flex items-center">
+            <i class="fa-solid fa-align-left text-amber-500 mr-2"></i> Deskripsi Lengkap Produk
+          </h4>
+          <div id="pdm-description" class="p-3.5 rounded-xl border border-slate-200/80 bg-white text-xs text-slate-700 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-line font-normal">
+          </div>
+        </div>
+
+        <!-- Section 4: Detail Rating Breakdown & Ulasan Pembeli -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-star text-amber-400 mr-2"></i> Detail Rating & Distribusi Ulasan Pembeli
+            </h4>
+            <div class="flex items-center space-x-1.5">
+              <span id="pdm-rating-score" class="text-sm font-bold text-slate-900">5.0</span>
+              <span class="text-amber-400 text-xs"><i class="fa-solid fa-star"></i></span>
+              <span id="pdm-rating-total" class="text-[11px] text-slate-400 font-medium">(0 rating)</span>
+            </div>
+          </div>
+
+          <!-- Star Distribution Bars (5 Stars down to 1 Star) -->
+          <div id="pdm-stars-distribution" class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <!-- Dynamic star progress bars -->
+          </div>
+
+          <!-- Customer Review Quotes -->
+          <div id="pdm-reviews-box" class="space-y-2 pt-1">
+            <p class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Ulasan Pembeli Terkini</p>
+            <div id="pdm-reviews-list" class="space-y-2">
+              <!-- Dynamic review cards -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+        <button type="button" onclick="closeProductDetailModal()" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Tutup
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: SELAMAT DATANG PERTAMA KALI (ONBOARDING POPUP)                     -->
+  <!-- ========================================================================= -->
+  <div id="aps-welcome-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 py-5 text-white flex items-start justify-between gap-4">
+        <div class="flex items-start space-x-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300">Panduan Login Pertama</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if is_admin %}bg-emerald-600 text-white{% else %}bg-blue-600 text-white{% endif %}">
+                {{ 'ADMIN' if is_admin else 'SALES' }}
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold tracking-tight">Selamat Datang, {{ current_user.name if current_user else 'PT. MAKA' }}!</h3>
+            <p class="text-[11px] text-slate-300">Kenali alur kerja dan setiap menu navigasi di sisi kiri dalam 1 menit agar langsung mahir.</p>
+          </div>
+        </div>
+        <button type="button" onclick="dismissWelcomeOnboardingModal(true)" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+            <span class="inline-flex w-6 h-6 rounded-full bg-slate-900 text-white text-[10px] font-bold items-center justify-center">1</span>
+            <p class="text-[11px] font-bold text-slate-800">Atur SKU Kita</p>
+            <p class="text-[10px] text-slate-500 leading-snug">Acuan target &amp; margin</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+            <span class="inline-flex w-6 h-6 rounded-full bg-emerald-600 text-white text-[10px] font-bold items-center justify-center">2</span>
+            <p class="text-[11px] font-bold text-slate-800">Riset Keyword</p>
+            <p class="text-[10px] text-slate-500 leading-snug">Bandingkan harga live</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+            <span class="inline-flex w-6 h-6 rounded-full bg-amber-500 text-white text-[10px] font-bold items-center justify-center">3</span>
+            <p class="text-[11px] font-bold text-slate-800">Pantau &amp; Alert</p>
+            <p class="text-[10px] text-slate-500 leading-snug">Deteksi undercut toko</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+            <span class="inline-flex w-6 h-6 rounded-full bg-blue-600 text-white text-[10px] font-bold items-center justify-center">4</span>
+            <p class="text-[11px] font-bold text-slate-800">{{ 'Auto & Export' if is_admin else 'Analisis & CSV' }}</p>
+            <p class="text-[10px] text-slate-500 leading-snug">{{ 'Jadwal 06:00 & API' if is_admin else 'Unduh laporan Excel' }}</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-start space-x-2.5 text-xs text-emerald-950">
+          <i class="fa-solid fa-hand-point-left text-emerald-600 mt-0.5 shrink-0"></i>
+          <div>
+            <strong>Tur Interaktif Menu Kiri (Spotlight Callout):</strong> Klik tombol hijau di bawah agar sistem menyorot setiap halaman di sidebar kiri satu per satu beserta penjelasan lengkap isinya.
+          </div>
+        </div>
+
+        <label class="inline-flex items-center space-x-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="welcome-dont-show-again" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-500">
+          <span class="text-[11px]">Jangan tampilkan popup ini otomatis saat login berikutnya</span>
+        </label>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center space-x-2">
+            <button type="button" id="btn-welcome-skip" onclick="dismissWelcomeOnboardingModal(true)"
+                    class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer">
+              Lewati
+            </button>
+            <a href="/tutorial" id="btn-welcome-open-tutorial" onclick="dismissWelcomeOnboardingModal(true)"
+               class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition inline-flex items-center space-x-1.5">
+              <i class="fa-solid fa-book-open text-emerald-600 text-[11px]"></i>
+              <span>Panduan Lengkap</span>
+            </a>
+          </div>
+          <button type="button" id="btn-welcome-start-tour" onclick="startTourFromWelcomeModal()"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center justify-center space-x-2 cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Mulai Tur Menu Kiri</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- INTERACTIVE SIDEBAR SPOTLIGHT & CALLOUT ("SHOTOUT") TOUR OVERLAY          -->
+  <!-- ========================================================================= -->
+  <div id="aps-tour-backdrop" onclick="closeApsTour()" class="fixed inset-0 z-[68] hidden"></div>
+  <div id="aps-tour-spotlight" class="fixed z-[70] pointer-events-none hidden rounded-xl border-2 border-emerald-400 transition-all duration-200"
+       style="box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.62);"></div>
+  <div id="aps-tour-callout" class="fixed z-[80] hidden w-[340px] sm:w-[390px] bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3 transition-all duration-200">
+    <!-- Left-pointing callout arrow -->
+    <div id="aps-tour-arrow" class="hidden md:block absolute -left-2 w-4 h-4 bg-white border-l border-b border-slate-200 rotate-45"></div>
+
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2">
+        <span id="tour-step-counter" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Langkah 1 dari 12</span>
+        <span id="tour-step-category" class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-200">Utama</span>
+      </div>
+      <button type="button" id="btn-tour-close" onclick="closeApsTour()" title="Tutup Tur (Esc)"
+              class="text-slate-400 hover:text-slate-700 text-sm px-1.5 py-0.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="space-y-1">
+      <h4 id="tour-step-title" class="text-sm font-bold text-slate-900">Ringkasan Sales</h4>
+      <p id="tour-step-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Isi &amp; Kegunaan Halaman Ini:</p>
+      <ul id="tour-step-bullets" class="space-y-1.5"></ul>
+    </div>
+
+    <div class="pt-1 flex items-center justify-between gap-2">
+      <div id="tour-step-dots" class="flex items-center space-x-1"></div>
+      <a id="tour-step-open-link" href="/dashboard" onclick="closeApsTour()"
+         class="text-[11px] font-semibold text-emerald-700 hover:underline shrink-0">Buka Halaman &rarr;</a>
+    </div>
+
+    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+      <a href="/tutorial" onclick="closeApsTour()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800">
+        <i class="fa-solid fa-book-open mr-1"></i>Panduan Lengkap
+      </a>
+      <div class="flex items-center space-x-2">
+        <button type="button" id="btn-tour-prev" onclick="prevApsTourStep()"
+                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+          Sebelumnya
+        </button>
+        <button type="button" id="btn-tour-next" onclick="nextApsTourStep()"
+                class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+          <span id="btn-tour-next-text">Lanjut</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server-Injected Context for Onboarding & RBAC UI -->
+  <script>
+    window.APS_CONTEXT = {
+      pageName: {{ (page_name or 'dashboard') | tojson }},
+      isAdmin: {{ 'true' if is_admin else 'false' }},
+      userId: {{ (current_user.id if current_user else '') | tojson }},
+      userName: {{ (current_user.name if current_user else 'PT. MAKA') | tojson }},
+      userEmail: {{ (current_user.email if current_user else '') | tojson }},
+      userRole: "{{ 'ADMIN' if is_admin else 'SALES' }}"
+    };
+  </script>
+
+  <!-- Common Client Script -->
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
