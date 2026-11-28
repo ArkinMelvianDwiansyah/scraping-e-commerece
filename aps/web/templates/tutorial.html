@@ -5,7 +5,7 @@
 {% block header_subtitle %}Langkah demi langkah dari login pertama hingga riset harga, alert, dan laporan CSV{% endblock %}
 
 {% block content %}
-<div class="space-y-6 max-w-6xl mx-auto">
+<div class="space-y-6">
 
   <!-- HERO INTRO CARD -->
   <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 sm:p-7 text-white shadow-lg border border-slate-800">
@@ -28,12 +28,12 @@
 
       <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
         <a href="/dashboard?tour=1" id="btn-tutorial-launch-tour"
-           class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition inline-flex items-center justify-center space-x-2">
+           class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition inline-flex items-center justify-center space-x-2 whitespace-nowrap">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span>Jalankan Tur Menu Kiri (Spotlight)</span>
         </a>
         <a href="/comparator"
-           class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition inline-flex items-center justify-center space-x-2">
+           class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition inline-flex items-center justify-center space-x-2 whitespace-nowrap">
           <i class="fa-solid fa-bolt text-amber-300"></i>
           <span>Langsung Riset Harga Pasar</span>
         </a>
@@ -44,13 +44,13 @@
     <div class="mt-6 pt-5 border-t border-white/10">
       <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Navigasi Cepat Langkah:</p>
       <div class="flex flex-wrap gap-1.5">
-        <a href="#studi-kasus-komoditas" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 text-[11px] font-bold transition">&#9733; Alur Tambah Komoditas (Contoh: Kopi 250g)</a>
+        <a href="#studi-kasus-komoditas" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 text-[11px] font-bold transition">&#9733; Studi Kasus: Tambah Komoditas 250g</a>
         <a href="#step-1" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">1. Login &amp; Role</a>
         <a href="#step-2" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">2. Tur Menu Kiri</a>
         <a href="#step-3" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">3. Ringkasan Sales</a>
         <a href="#step-4" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">4. Produk Kita (SKU)</a>
         <a href="#step-5" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">5. Cookie Shopee</a>
-        <a href="#step-6" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">6. Pencarian Keyword &amp; 7 Pilar</a>
+        <a href="#step-6" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">6. Keyword &amp; 7 Pilar</a>
         <a href="#step-7" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">7. Riset Tersimpan</a>
         <a href="#step-8" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">8. Kompetitor &amp; Tren</a>
         <a href="#step-9" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">9. Pantauan, Alert &amp; CSV</a>
@@ -60,133 +60,141 @@
   </div>
 
   <!-- FILTER KATEGORI LANGKAH -->
-  <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-      <button type="button" onclick="filterTutorialSteps('all', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition cursor-pointer">Semua Panduan</button>
-      <button type="button" onclick="filterTutorialSteps('studi-kasus', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">Alur Tambah Komoditas (250g)</button>
-      <button type="button" onclick="filterTutorialSteps('persiapan', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Login &amp; Setup Awal</button>
-      <button type="button" onclick="filterTutorialSteps('riset', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Riset &amp; Komparasi</button>
-      <button type="button" onclick="filterTutorialSteps('monitoring', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Monitoring, Alert &amp; CSV</button>
-      <button type="button" onclick="filterTutorialSteps('admin', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Khusus Admin</button>
+  <div class="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+      <button type="button" onclick="filterTutorialSteps('all', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition cursor-pointer whitespace-nowrap">Semua Panduan</button>
+      <button type="button" onclick="filterTutorialSteps('studi-kasus', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100 transition cursor-pointer whitespace-nowrap">Studi Kasus 250g</button>
+      <button type="button" onclick="filterTutorialSteps('persiapan', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">Login &amp; Setup</button>
+      <button type="button" onclick="filterTutorialSteps('riset', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">Riset &amp; Komparasi</button>
+      <button type="button" onclick="filterTutorialSteps('monitoring', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">Monitoring &amp; CSV</button>
+      <button type="button" onclick="filterTutorialSteps('admin', this)" class="tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">Khusus Admin</button>
     </div>
-    <p class="text-[11px] text-slate-500 font-medium">
-      <i class="fa-solid fa-magnifying-glass-plus text-emerald-600 mr-1"></i> Klik gambar screenshot mana pun untuk Zoom penuh
+    <p class="text-[11px] text-slate-500 font-medium whitespace-nowrap">
+      <i class="fa-solid fa-magnifying-glass-plus text-emerald-600 mr-1"></i> Klik gambar screenshot untuk Zoom
     </p>
   </div>
 
   <!-- ======================================================================= -->
   <!-- STUDI KASUS LENGKAP: TAMBAH KOMODITAS BARU -> FILTER 250G -> ANALYTICS -->
   <!-- ======================================================================= -->
-  <section id="studi-kasus-komoditas" data-category="studi-kasus riset" class="tutorial-step-card bg-white rounded-2xl border-2 border-amber-300/80 shadow-sm overflow-hidden">
-    <div class="px-6 py-4 bg-gradient-to-r from-amber-50 via-white to-emerald-50/70 border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-3">
+  <section id="studi-kasus-komoditas" data-category="studi-kasus riset" class="tutorial-step-card bg-white rounded-2xl border border-amber-300/90 shadow-xs overflow-hidden">
+    <div class="px-6 py-4 bg-gradient-to-r from-amber-50/90 via-white to-emerald-50/60 border-b border-amber-200/70 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center space-x-3">
         <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
           <i class="fa-solid fa-route"></i>
         </span>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">Alur Step-by-Step: Tambah Komoditas Baru hingga Grafik Analytics Terbaca Jelas</h3>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Alur Step-by-Step: Tambah Komoditas Baru hingga Grafik Terbaca Jelas</h3>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Studi Kasus: Kopi Arabika 250g</span>
           </div>
-          <p class="text-[11px] text-slate-600 mt-0.5">Panduan urutan kerja yang benar agar ukuran kemasan tidak tercampur, kompetitor langsung terpetakan, dan grafik akurat</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Urutan kerja yang benar agar kemasan tidak tercampur, kompetitor terpetakan, dan grafik akurat</p>
         </div>
       </div>
-      <a href="/analytics" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Lihat Hasil di Analytics &rarr;</a>
+      <a href="/analytics" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition whitespace-nowrap">Buka Analytics &rarr;</a>
     </div>
 
-    <div class="p-6 space-y-6">
-      <!-- 5 STEP WORKFLOW CARDS -->
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold text-[10px]">TAHAP 1</span>
-            <a href="/own-products" class="text-[10px] text-blue-600 font-semibold hover:underline">/own-products</a>
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <!-- KOLOM KIRI: TIMELINE 5 LANGKAH RAPI -->
+      <div class="lg:col-span-6 space-y-3.5">
+        <div class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+          <span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">Buat SKU Sesuai Ukuran Kemasan</h4>
+              <a href="/own-products" class="text-[11px] text-blue-600 font-semibold hover:underline shrink-0">/own-products &rarr;</a>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Ingin meriset kemasan <strong>250g</strong>? Buat SKU khusus 250g (Kategori: <strong>KG</strong>, Jumlah: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-[11px]">0.25</code>, misal <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-[11px]">SKU-KOPI-250G</code>). Hindari membandingkan SKU 1000g ke riset 250g.
+            </p>
           </div>
-          <h4 class="font-bold text-slate-900">Buat SKU Sesuai Ukuran Riset</h4>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Mau riset kemasan <strong>250g</strong>? Buat SKU khusus 250g (Kategori: <strong>KG</strong>, Jumlah: <code class="bg-white px-1 rounded border border-slate-200">0.25</code>, misal <code class="bg-white px-1 rounded border border-slate-200">SKU-KOPI-250G</code>). Jangan membandingkan SKU 1000g ke riset 250g.
-          </p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold text-[10px]">TAHAP 2</span>
-            <a href="/comparator" class="text-[10px] text-emerald-700 font-semibold hover:underline">/comparator</a>
+        <div class="flex items-start space-x-3 p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200/70">
+          <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">Filter Kemasan 250g &amp; Tarik Data Terlaris</h4>
+              <a href="/comparator" class="text-[11px] text-emerald-700 font-semibold hover:underline shrink-0">/comparator &rarr;</a>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Isi kata kunci <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono text-[11px]">kopi arabika 250g</code>, <strong>Kata Wajib (+)</strong> <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono text-[11px]">250g</code> (otomatis cocok dengan <em>250 gr / 250 gram</em>), <strong>Kecualikan (-)</strong> <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono text-[11px]">sachet, 1kg, 500g</code>, pilih Target Satuan <strong>Kemasan Gram (&lt; 1 KG)</strong> &amp; Urutan <strong>Terlaris</strong>.
+            </p>
           </div>
-          <h4 class="font-bold text-slate-900">Filter Kemasan 250g &amp; Scrape</h4>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Isi kata kunci <code class="bg-white px-1 rounded border border-emerald-200">kopi arabika 250g</code>, <strong>Kata Wajib (+)</strong> <code class="bg-white px-1 rounded border border-emerald-200">250g</code> (otomatis cocok dengan <em>250 gr / 250 gram</em>), <strong>Kecualikan (-)</strong> <code class="bg-white px-1 rounded border border-emerald-200">sachet, 1kg, 500g</code>, pilih Target Satuan <strong>Kemasan Gram (&lt; 1 KG)</strong> &amp; Urutan <strong>Terlaris</strong>.
-          </p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold text-[10px]">TAHAP 3</span>
-            <span class="text-[10px] text-blue-700 font-semibold">Auto-Save</span>
+        <div class="flex items-start space-x-3 p-3.5 rounded-xl bg-blue-50/40 border border-blue-200/70">
+          <span class="w-6 h-6 rounded-lg bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">Hubungkan SKU &amp; Aktifkan Simpan Otomatis</h4>
+              <span class="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md shrink-0">Blok 3</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Pilih pembanding <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono text-[11px]">SKU-KOPI-250G</code>, pastikan centang <strong>Simpan Otomatis</strong> aktif, lalu klik <strong>Mulai Riset Komparasi Pasar</strong>.
+            </p>
           </div>
-          <h4 class="font-bold text-slate-900">Pilih SKU &amp; Simpan Riset</h4>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Di Blok 3 Comparator, pilih SKU pembanding (<code class="bg-white px-1 rounded border border-blue-200">SKU-KOPI-250G</code>), pastikan centang <strong>Simpan Otomatis</strong> aktif, lalu klik <strong>Mulai Riset Komparasi Pasar</strong> agar tersimpan ke <em>Riset Tersimpan</em>.
-          </p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-bold text-[10px]">TAHAP 4</span>
-            <a href="/competitors" class="text-[10px] text-amber-800 font-semibold hover:underline">/competitors</a>
+        <div class="flex items-start space-x-3 p-3.5 rounded-xl bg-amber-50/40 border border-amber-200/70">
+          <span class="w-6 h-6 rounded-lg bg-amber-500 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">Masukkan ke Watch &amp; Tandai Bintang (&#9733;)</h4>
+              <a href="/competitors" class="text-[11px] text-amber-800 font-semibold hover:underline shrink-0">/competitors &rarr;</a>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Dari tabel hasil, klik <strong>+ Watch</strong> pada 3&ndash;5 toko terlaris untuk pantauan rutin. Lalu buka <strong>Profil Kompetitor</strong> dan klik ikon <strong>&#9733;</strong> pada toko lawan utama.
+            </p>
           </div>
-          <h4 class="font-bold text-slate-900">+ Watch &amp; Bintang (&#9733;) Toko</h4>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Dari tabel hasil, klik <strong>+ Watch</strong> pada 3&ndash;5 toko terlaris untuk pantauan harian. Lalu buka menu <strong>Profil Kompetitor</strong> dan klik ikon <strong>Bintang (&#9733;)</strong> pada toko lawan utama.
-          </p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-bold text-[10px]">TAHAP 5</span>
-            <a href="/analytics" class="text-[10px] text-indigo-700 font-semibold hover:underline">/analytics</a>
+        <div class="flex items-start space-x-3 p-3.5 rounded-xl bg-indigo-50/40 border border-indigo-200/70">
+          <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">5</span>
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900">Filter 1 Sesi Riset di Analytics</h4>
+              <a href="/analytics" class="text-[11px] text-indigo-700 font-semibold hover:underline shrink-0">/analytics &rarr;</a>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Pilih dropdown <strong>Sesi Riset: Riset Terlaris Kopi Arabika 250g</strong> (jangan campur dengan semua sesi). Pembanding SKU otomatis menyesuaikan ke <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 font-mono text-[11px] whitespace-nowrap">SKU-KOPI-250G</code>.
+            </p>
           </div>
-          <h4 class="font-bold text-slate-900">Filter 1 Sesi Riset di Analytics</h4>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Buka <strong>Tren Harga &amp; Analitik</strong>, pilih dropdown <strong>Sesi Riset: Riset Terlaris Kopi Arabika 250g</strong>. Pembanding SKU otomatis menyesuaikan ke <code class="bg-white px-1 rounded border border-indigo-200">SKU-KOPI-250G</code> sehingga semua chart terbaca bersih!
-          </p>
         </div>
       </div>
 
-      <!-- CARA BACA CEPAT & SCREENSHOT -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2 border-t border-slate-100">
-        <div class="lg:col-span-5 space-y-3 text-xs text-slate-700">
+      <!-- KOLOM KANAN: SCREENSHOT & CARA BACA -->
+      <div class="lg:col-span-6 space-y-4">
+        <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
+          <img src="/static/img/tutorial/step_00_kasus_kopi_250g.png" alt="Screenshot Hasil Filter Riset Kopi Arabika 250g di Analytics" onclick="openTutorialLightbox(this)"
+               class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
+          <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
+            <span>Studi Kasus — Filter Sesi Riset Kopi Arabika 250g + SKU-KOPI-250G di Analytics</span>
+            <span class="text-emerald-600 font-semibold shrink-0 ml-2"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
+          </figcaption>
+        </figure>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs text-slate-700">
           <h4 class="font-bold text-slate-900 flex items-center">
             <i class="fa-solid fa-eye text-emerald-600 mr-1.5"></i> Cara Membaca Chart Setelah Selesai:
           </h4>
-          <ul class="space-y-2 leading-relaxed">
+          <ul class="space-y-1.5 leading-relaxed">
             <li class="flex items-start space-x-2">
               <i class="fa-solid fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
-              <div><strong>Jangan biarkan "Semua Sesi Riset"</strong> saat ingin mengecek 1 barang, karena harga Beras 5kg, Minyak 2L, dan Kopi 250g akan tergabung dalam satu kurva.</div>
+              <div><strong>Filter per sesi riset:</strong> Jangan biarkan <em>"Semua Sesi Riset"</em> saat mengecek 1 komoditas agar harga Beras 5kg, Minyak 2L, dan Kopi 250g tidak tercampur.</div>
             </li>
             <li class="flex items-start space-x-2">
               <i class="fa-solid fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
-              <div><strong>Chart Batang Kompetitor:</strong> Batang <strong>merah</strong> di sebelah kiri garis biru putus-putus (<em>SKU Kita</em>) berarti toko lawan menjual <strong>lebih murah</strong> dari target kita, sedangkan batang kuning/hijau berarti lebih mahal.</div>
+              <div><strong>Chart Batang Kompetitor:</strong> Batang <strong>merah</strong> di kiri garis biru putus-putus (<em>SKU Kita</em>) = toko lawan <strong>lebih murah</strong>; batang kuning/oranye = lebih mahal.</div>
             </li>
             <li class="flex items-start space-x-2">
               <i class="fa-solid fa-check-circle text-emerald-600 mt-0.5 shrink-0"></i>
-              <div><strong>Chart Kuadran C6:</strong> Perhatikan titik di <strong>Kuadran 1 (Kiri Atas)</strong> &mdash; itu adalah kompetitor yang paling berbahaya karena harganya murah <em>dan</em> penjualannya tinggi.</div>
+              <div><strong>Chart Kuadran C6:</strong> Titik di <strong>Kuadran 1 (Kiri Atas)</strong> adalah kompetitor paling agresif (harga murah <em>&amp;</em> penjualan tinggi).</div>
             </li>
           </ul>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-950">
-            <strong>Aturan Emas Ukuran (Apple-to-Apple):</strong> Jika Anda punya SKU 1000g dan ingin meriset pasar 250g, buatlah SKU turunan 250g (<code class="font-mono">unit_quantity = 0.25 KG</code>) agar garis perbandingan di chart langsung sejajar.
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] text-amber-950">
+            <strong>Aturan Emas Ukuran (Apple-to-Apple):</strong> Jika punya SKU 1000g dan ingin meriset 250g, buat SKU turunan 250g (<code class="font-mono">0.25 KG</code>) agar garis acuan di chart langsung sejajar.
           </div>
-        </div>
-
-        <div class="lg:col-span-7">
-          <figure class="rounded-xl border border-slate-200 bg-slate-100/70 p-2 space-y-2">
-            <img src="/static/img/tutorial/step_00_kasus_kopi_250g.png" alt="Screenshot Hasil Filter Riset Kopi Arabika 250g di Analytics" onclick="openTutorialLightbox(this)"
-                 class="w-full rounded-lg border border-slate-200/80 shadow-xs cursor-zoom-in hover:opacity-95 transition">
-            <figcaption class="text-[11px] text-slate-500 px-1 flex items-center justify-between">
-              <span>Studi Kasus — Filter Sesi Riset Kopi Arabika 250g + SKU-KOPI-250G terbaca rapi di Analytics</span>
-              <span class="text-emerald-600 font-semibold"><i class="fa-solid fa-expand mr-1"></i>Klik perbesar</span>
-            </figcaption>
-          </figure>
         </div>
       </div>
     </div>
@@ -762,10 +770,10 @@
 <script>
   function filterTutorialSteps(cat, btnEl) {
     document.querySelectorAll(".tut-filter-btn").forEach(b => {
-      b.className = "tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer";
+      b.className = "tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap";
     });
     if (btnEl) {
-      btnEl.className = "tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition cursor-pointer";
+      btnEl.className = "tut-filter-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition cursor-pointer whitespace-nowrap";
     }
     document.querySelectorAll(".tutorial-step-card").forEach(card => {
       const cats = (card.dataset.category || "").split(/\s+/);
