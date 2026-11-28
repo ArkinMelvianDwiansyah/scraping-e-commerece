@@ -3,88 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - APS Intelligence PT. MAKA</title>
+  <title>Masuk - APS Intelligence</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <link rel="stylesheet" href="/static/css/tailwind.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-800 antialiased relative overflow-x-hidden flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8" style="font-family: 'Inter', sans-serif;">
+<body class="min-h-screen bg-slate-900 text-slate-800 antialiased flex items-center justify-center p-4 sm:p-8" style="font-family: 'Inter', sans-serif;">
 
-  <!-- Subtle Dashboard-Harmonized Ambient Backdrop -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden">
-    <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl"></div>
-    <div class="absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-blue-500/10 blur-3xl"></div>
-    <!-- Faint architectural/chart line pattern on outer frame -->
-    <svg class="absolute bottom-0 inset-x-0 w-full h-48 text-slate-800/70" viewBox="0 0 1440 200" fill="none" preserveAspectRatio="none">
-      <path d="M0 190 H1440 M80 190 V95 H155 V190 M175 190 V60 H265 V190 M285 190 V120 H360 V190 M1060 190 V80 H1150 V190 M1170 190 V45 H1270 V190 M1290 190 V105 H1375 V190" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M40 160 L220 120 L420 140 L680 85 L920 110 L1180 65 L1400 88" stroke="#10b981" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="6 6"/>
-    </svg>
-  </div>
+  <!-- MAIN SPLIT CARD -->
+  <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
 
-  <!-- MAIN SPLIT CARD CONTAINER -->
-  <div class="relative z-10 w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-white/10 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- LEFT COLUMN: CLEAN LOGIN FORM -->
+    <div class="lg:col-span-6 bg-slate-50 px-8 py-9 sm:px-12 sm:py-11 flex flex-col justify-between">
 
-    <!-- LEFT COLUMN: AUTH FORM (MATCHES SLATE-50 / SLATE-900 / EMERALD DASHBOARD PALETTE) -->
-    <div class="lg:col-span-6 bg-slate-50/90 p-6 sm:p-9 lg:p-10 flex flex-col justify-between space-y-6">
-
-      <!-- Top Brand Bar -->
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm shrink-0">
-            <i class="fa-solid fa-chart-simple text-emerald-400 text-sm"></i>
-          </div>
-          <div>
-            <h1 class="text-sm font-extrabold text-slate-900 tracking-tight leading-tight">APS Intelligence</h1>
-            <p class="text-[11px] text-slate-500 font-medium">PT. MAKA Procurement</p>
-          </div>
+      <!-- Minimal Brand Mark -->
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white shrink-0">
+          <i class="fa-solid fa-chart-simple text-emerald-400 text-xs"></i>
         </div>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> {{ db_label }}
-        </span>
+        <span class="text-sm font-bold text-slate-900 tracking-tight">APS Intelligence</span>
       </div>
 
-      <!-- Form Content -->
-      <div class="space-y-5 my-auto">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Masuk ke Sistem</h2>
-          <p class="text-xs text-slate-500 mt-1">Pilih akun atau masukkan kredensial untuk memantau harga pasar.</p>
-        </div>
-
-        <!-- Quick Role Selector Pills (Inspired by Split Card Role Toggle) -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="role-card-admin" onclick="fillAccount('admin@jalaninweb.com', 'admin123', 'admin')"
-                  class="group p-2.5 rounded-xl border border-emerald-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/50 text-left transition cursor-pointer shadow-2xs">
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center space-x-1.5 text-[11px] font-bold text-slate-900">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Admin</span>
-              </span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-600 text-white">FULL</span>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1 truncate font-mono">admin@jalaninweb.com</p>
-          </button>
-
-          <button type="button" id="role-card-sales" onclick="fillAccount('sales@jalaninweb.com', 'sales123', 'sales')"
-                  class="group p-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/50 text-left transition cursor-pointer shadow-2xs">
-            <div class="flex items-center justify-between">
-              <span class="inline-flex items-center space-x-1.5 text-[11px] font-bold text-slate-900">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span>Tim Sales</span>
-              </span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-600 text-white">SALES</span>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1 truncate font-mono">sales@jalaninweb.com</p>
-          </button>
-        </div>
-
-        <!-- Divider -->
-        <div class="relative flex items-center py-0.5">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span class="shrink mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Kredensial Akun</span>
-          <div class="flex-grow border-t border-slate-200"></div>
+      <!-- Centered Form -->
+      <div class="w-full max-w-sm mx-auto my-10 space-y-6">
+        <div class="space-y-1.5 text-center">
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Masuk ke Dashboard</h1>
+          <p class="text-xs text-slate-500">Silakan masukkan email dan password akun Anda.</p>
         </div>
 
         <!-- Error Alert -->
@@ -93,30 +40,26 @@
           <span id="login-error-text">Email atau password tidak valid.</span>
         </div>
 
-        <!-- Login Form -->
         <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
           <input type="hidden" id="login-next" value="{{ next_url }}">
 
           <div>
-            <label for="login-email" class="block text-[11px] font-bold text-slate-700 mb-1.5">Email / Username *</label>
+            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
             <div class="relative">
-              <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-xs text-slate-400"></i>
+              <i class="fa-regular fa-envelope absolute left-4 top-3.5 text-xs text-slate-400"></i>
               <input id="login-email" name="email" type="text" required autocomplete="username"
-                     placeholder="admin@jalaninweb.com atau sales@jalaninweb.com"
-                     class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition shadow-2xs">
+                     placeholder="nama@perusahaan.com"
+                     class="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition">
             </div>
           </div>
 
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="login-password" class="block text-[11px] font-bold text-slate-700">Password *</label>
-              <span class="text-[10px] text-slate-400 font-medium">Akses Role: Admin / Sales</span>
-            </div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
             <div class="relative">
               <i class="fa-solid fa-lock absolute left-4 top-3.5 text-xs text-slate-400"></i>
               <input id="login-password" name="password" type="password" required autocomplete="current-password"
-                     placeholder="Masukkan password Anda..."
-                     class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition shadow-2xs">
+                     placeholder="Masukkan password"
+                     class="w-full pl-10 pr-10 py-2.5 rounded-full border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition">
               <button type="button" onclick="togglePasswordVisibility()" title="Tampilkan / Sembunyikan Password"
                       class="absolute right-3.5 top-2.5 text-slate-400 hover:text-slate-700 text-xs p-1 cursor-pointer">
                 <i id="pw-eye-icon" class="fa-regular fa-eye"></i>
@@ -124,127 +67,90 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs pt-0.5">
+          <div class="flex items-center justify-between pt-0.5">
             <label class="inline-flex items-center space-x-2 text-slate-600 cursor-pointer select-none">
-              <input id="login-remember" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-emerald-500">
-              <span class="text-[11px] font-medium">Ingat sesi saya (7 hari)</span>
+              <input id="login-remember" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-500">
+              <span class="text-xs">Ingat saya selama 7 hari</span>
             </label>
-            <span class="text-[11px] font-semibold text-emerald-700">Terhubung ke DB</span>
           </div>
 
           <button type="submit" id="btn-login-submit"
-                  class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-bold shadow-md transition flex items-center justify-center space-x-2 cursor-pointer">
-            <i class="fa-solid fa-right-to-bracket text-emerald-400"></i>
-            <span id="btn-login-text">Masuk ke Sistem</span>
+                  class="w-full py-2.5 px-5 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <span id="btn-login-text">Masuk</span>
           </button>
         </form>
       </div>
 
-      <!-- Subtle Left Footer -->
-      <p class="text-[11px] text-slate-400 text-center sm:text-left pt-2">
-        APS Platform v1.0 &bull; Otentikasi Sesi Database (Admin &amp; Sales)
+      <p class="text-[11px] text-slate-400 text-center">
+        &copy; PT. MAKA &bull; APS Price Intelligence
       </p>
     </div>
 
-    <!-- RIGHT COLUMN: CLEAN EDITORIAL PANEL + CUSTOM DASHBOARD LINE-ART ILLUSTRATION -->
-    <div class="lg:col-span-6 bg-white flex flex-col justify-between pt-8 sm:pt-10 px-6 sm:px-9 lg:px-10 pb-0 border-t lg:border-t-0 lg:border-l border-slate-100">
+    <!-- RIGHT COLUMN: MINIMAL EDITORIAL + RESTRAINED LINE ART -->
+    <div class="lg:col-span-6 bg-white flex flex-col justify-between pt-10 sm:pt-14 px-8 sm:px-12 pb-0 border-t lg:border-t-0 lg:border-l border-slate-100">
 
-      <!-- Quote & Platform Highlights -->
-      <div class="space-y-5">
-        <div class="space-y-3">
-          <div class="text-3xl font-black text-emerald-500 leading-none select-none">&ldquo;</div>
-          <p class="text-base sm:text-lg font-bold text-slate-900 leading-snug tracking-tight">
-            Pantau pergerakan harga Tokopedia &amp; Shopee secara real-time, normalisasi kemasan otomatis, dan jaga daya saing margin PT. MAKA setiap hari.&rdquo;
+      <!-- Clean Quote Block -->
+      <div class="max-w-sm mx-auto lg:mx-0 space-y-5">
+        <div class="space-y-2">
+          <span class="block text-3xl font-bold text-emerald-500 leading-none select-none">&ldquo;</span>
+          <p class="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed tracking-tight">
+            Pantau harga pasar Tokopedia &amp; Shopee lebih cepat, akurat, dan terukur dalam satu dashboard.&rdquo;
           </p>
         </div>
 
         <div class="flex items-center space-x-3 pt-1">
-          <div class="w-9 h-9 rounded-full bg-slate-900 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
+          <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-[11px] border border-slate-200 shrink-0">
             MK
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-900">Tim Procurement &amp; Sales</p>
-            <p class="text-[11px] text-slate-500">Beras &bull; Minyak Goreng &bull; Gula &bull; Kecap &bull; Kopi Arabika</p>
+            <p class="text-xs font-semibold text-slate-900">PT. MAKA Procurement</p>
+            <p class="text-[11px] text-slate-400">Market Price Intelligence</p>
           </div>
-        </div>
-
-        <!-- Feature Badges matching Dashboard -->
-        <div class="flex flex-wrap gap-2 pt-1">
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> Tokopedia &amp; Shopee Live
-          </span>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold">
-            <i class="fa-solid fa-chart-line mr-1.5 text-[10px]"></i> Analitik &amp; Kuadran
-          </span>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
-            <i class="fa-solid fa-bell mr-1.5 text-[10px]"></i> Deteksi Undercut
-          </span>
         </div>
       </div>
 
-      <!-- Custom Crisp Line-Art Illustration (Matching Reference Split Layout + APS Colors) -->
-      <div class="mt-6 -mx-6 sm:-mx-9 lg:-mx-10 overflow-hidden">
-        <svg viewBox="0 0 540 280" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto block">
-          <!-- Soft sky/glow circles -->
-          <circle cx="410" cy="70" r="46" fill="#ECFDF5"/>
-          <circle cx="140" cy="115" r="34" fill="#EFF6FF"/>
+      <!-- Restrained Architectural Line Art (Slate-900 strokes + subtle Emerald tint only) -->
+      <div class="mt-8 -mx-8 sm:-mx-12 overflow-hidden">
+        <svg viewBox="0 0 520 260" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto block">
+          <!-- Soft architectural blocks -->
+          <rect x="64" y="156" width="76" height="104" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.8"/>
+          <rect x="78" y="176" width="18" height="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+          <rect x="106" y="176" width="18" height="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+          <rect x="78" y="206" width="46" height="10" fill="#ECFDF5" stroke="#0F172A" stroke-width="1.5"/>
 
-          <!-- Left storefront / warehouse block -->
-          <rect x="42" y="148" width="96" height="132" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
-          <path d="M36 148 L90 118 L144 148 Z" fill="#DBEAFE" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
-          <rect x="60" y="168" width="22" height="22" rx="3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="96" y="168" width="22" height="22" rx="3" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="60" y="206" width="58" height="12" rx="2" fill="#D1FAE5" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="74" y="234" width="32" height="46" fill="#0F172A"/>
+          <!-- Mid vertical storefront / tower -->
+          <rect x="156" y="106" width="94" height="154" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+          <rect x="156" y="106" width="94" height="18" fill="#ECFDF5" stroke="#0F172A" stroke-width="1.8"/>
+          <line x1="176" y1="142" x2="176" y2="244" stroke="#CBD5E1" stroke-width="1.5"/>
+          <line x1="196" y1="142" x2="196" y2="244" stroke="#CBD5E1" stroke-width="1.5"/>
+          <line x1="216" y1="142" x2="216" y2="244" stroke="#CBD5E1" stroke-width="1.5"/>
+          <line x1="234" y1="142" x2="234" y2="244" stroke="#CBD5E1" stroke-width="1.5"/>
 
-          <!-- Center-left mid building / price tower -->
-          <rect x="150" y="96" width="108" height="184" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
-          <rect x="150" y="96" width="108" height="24" fill="#FEF3C7" stroke="#0F172A" stroke-width="2.2"/>
-          <!-- Window grid / chart bars -->
-          <rect x="168" y="138" width="18" height="26" rx="2" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="195" y="138" width="18" height="26" rx="2" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="222" y="138" width="18" height="26" rx="2" fill="#D1FAE5" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="168" y="178" width="18" height="26" rx="2" fill="#DBEAFE" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="195" y="178" width="18" height="26" rx="2" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="222" y="178" width="18" height="26" rx="2" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
-          <line x1="168" y1="224" x2="240" y2="224" stroke="#0F172A" stroke-width="2"/>
-          <line x1="168" y1="242" x2="220" y2="242" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+          <!-- Tall angular hero building (inspired cleanly by reference line-art) -->
+          <path d="M268 72 L344 38 L408 72 V260 H268 V72 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M344 38 V260" stroke="#0F172A" stroke-width="1.8"/>
+          <path d="M344 38 L408 72 V260 H344 V38 Z" fill="#F8FAFC"/>
+          <line x1="288" y1="88" x2="288" y2="244" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="308" y1="80" x2="308" y2="244" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="326" y1="72" x2="326" y2="244" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="364" y1="76" x2="364" y2="244" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.5"/>
+          <line x1="384" y1="86" x2="384" y2="244" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.5"/>
 
-          <!-- Tall Analytics / Marketplace Tower (Center-Right Hero Building) -->
-          <path d="M276 74 L350 42 L408 74 V280 H276 V74 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M350 42 V280" stroke="#0F172A" stroke-width="2"/>
-          <path d="M350 42 L408 74 V280 H350 V42 Z" fill="#ECFDF5"/>
-          <!-- Vertical analytics windows -->
-          <line x1="296" y1="92" x2="296" y2="258" stroke="#0F172A" stroke-width="2"/>
-          <line x1="316" y1="84" x2="316" y2="258" stroke="#0F172A" stroke-width="2"/>
-          <line x1="334" y1="76" x2="334" y2="258" stroke="#0F172A" stroke-width="2"/>
-          <!-- Rising trend chart bars on right wing -->
-          <rect x="364" y="196" width="10" height="58" rx="2" fill="#10B981" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="380" y="168" width="10" height="86" rx="2" fill="#3B82F6" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="394" y="138" width="10" height="116" rx="2" fill="#0F172A"/>
+          <!-- Far right block -->
+          <rect x="424" y="132" width="66" height="128" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+          <rect x="438" y="154" width="38" height="10" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.4"/>
+          <rect x="438" y="176" width="38" height="10" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.4"/>
+          <rect x="438" y="198" width="38" height="10" fill="#ECFDF5" stroke="#0F172A" stroke-width="1.4"/>
 
-          <!-- Far right store block -->
-          <rect x="422" y="128" width="84" height="152" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
-          <rect x="422" y="128" width="84" height="18" fill="#DBEAFE" stroke="#0F172A" stroke-width="2.2"/>
-          <rect x="438" y="162" width="52" height="14" rx="3" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="438" y="188" width="52" height="14" rx="3" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
-          <rect x="438" y="214" width="52" height="14" rx="3" fill="#D1FAE5" stroke="#0F172A" stroke-width="1.8"/>
+          <!-- Minimal foliage -->
+          <path d="M34 260 C24 260 20 248 28 240 C26 230 37 222 47 228 C55 222 66 231 62 241 C69 248 65 260 54 260 Z" fill="#ECFDF5" stroke="#0F172A" stroke-width="1.6"/>
+          <line x1="46" y1="238" x2="46" y2="260" stroke="#0F172A" stroke-width="1.6"/>
 
-          <!-- Floating Price Trend Curve across skyline -->
-          <path d="M56 108 L138 78 L208 92 L292 48 L368 62 L462 28" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="138" cy="78" r="4.5" fill="#10B981" stroke="#0F172A" stroke-width="1.8"/>
-          <circle cx="292" cy="48" r="4.5" fill="#F59E0B" stroke="#0F172A" stroke-width="1.8"/>
-          <circle cx="462" cy="28" r="5" fill="#10B981" stroke="#0F172A" stroke-width="1.8"/>
+          <path d="M466 260 C456 260 452 248 460 240 C458 230 469 222 479 228 C487 222 498 231 494 241 C501 248 497 260 486 260 Z" fill="#ECFDF5" stroke="#0F172A" stroke-width="1.6"/>
+          <line x1="478" y1="238" x2="478" y2="260" stroke="#0F172A" stroke-width="1.6"/>
 
-          <!-- Crisp rounded trees/greenery in foreground like reference -->
-          <path d="M22 280 C10 280 6 266 15 258 C12 246 25 236 36 244 C46 236 58 247 54 259 C62 266 57 280 44 280 Z" fill="#D1FAE5" stroke="#0F172A" stroke-width="2"/>
-          <line x1="35" y1="254" x2="35" y2="280" stroke="#0F172A" stroke-width="2"/>
-
-          <path d="M472 280 C460 280 456 266 465 258 C462 246 475 236 486 244 C496 236 508 247 504 259 C512 266 507 280 494 280 Z" fill="#D1FAE5" stroke="#0F172A" stroke-width="2"/>
-          <line x1="485" y1="254" x2="485" y2="280" stroke="#0F172A" stroke-width="2"/>
-
-          <!-- Base ground line -->
-          <line x1="0" y1="279" x2="540" y2="279" stroke="#0F172A" stroke-width="2.5"/>
+          <!-- Clean horizon baseline -->
+          <line x1="0" y1="259" x2="520" y2="259" stroke="#0F172A" stroke-width="2"/>
         </svg>
       </div>
     </div>
@@ -262,25 +168,6 @@
       } else {
         inp.type = "password";
         if (icon) icon.className = "fa-regular fa-eye";
-      }
-    }
-
-    function fillAccount(email, pw, roleKey) {
-      document.getElementById("login-email").value = email;
-      document.getElementById("login-password").value = pw;
-      const errBox = document.getElementById("login-error-box");
-      if (errBox) errBox.classList.add("hidden");
-
-      const adminCard = document.getElementById("role-card-admin");
-      const salesCard = document.getElementById("role-card-sales");
-      if (adminCard && salesCard) {
-        if (roleKey === "admin") {
-          adminCard.className = "group p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-left transition cursor-pointer shadow-2xs";
-          salesCard.className = "group p-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/50 text-left transition cursor-pointer shadow-2xs";
-        } else if (roleKey === "sales") {
-          salesCard.className = "group p-2.5 rounded-xl border-2 border-blue-500 bg-blue-50/60 text-left transition cursor-pointer shadow-2xs";
-          adminCard.className = "group p-2.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/50 text-left transition cursor-pointer shadow-2xs";
-        }
       }
     }
 
@@ -318,7 +205,7 @@
         if (errBox) errBox.classList.remove("hidden");
       } finally {
         if (btn) btn.disabled = false;
-        if (btnText) btnText.innerText = "Masuk ke Sistem";
+        if (btnText) btnText.innerText = "Masuk";
       }
     }
   </script>
