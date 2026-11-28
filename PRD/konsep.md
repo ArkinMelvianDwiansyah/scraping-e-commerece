@@ -8,7 +8,7 @@
 ---
 
 ## Ringkasan Eksekutif
-Dokumen ini mendefinisikan arah produk, positioning bisnis, model operasional, dan parameter kelayakan ekonomi untuk platform **APS (Automated Price Scraping)**. APS dirancang sebagai solusi intelligence harga komoditas dan produk e-commerce berbasis data publik terstruktur untuk kebutuhan supply chain, procurement B2B (seperti PT. MAKA), dan analis pasar komersial.
+Dokumen ini mendefinisikan arah produk, positioning bisnis, model operasional, dan parameter kelayakan ekonomi untuk platform **APS (Automated Price Scraping)**. APS dirancang sebagai solusi intelligence harga komoditas dan produk e-commerce berbasis data publik terstruktur untuk kebutuhan supply chain, procurement B2B (seperti Jalanin Web), dan analis pasar komersial.
 
 ---
 
@@ -43,7 +43,7 @@ Berikut 5 kandidat nama kerja produk:
 
 | Segmen | Profil Pengguna | Kebutuhan Kunci | Skenario Pemakaian Utama |
 |---|---|---|---|
-| **Procurement & Purchasing B2B (Primer)** | Manajer Pembelian PT. MAKA & perusahaan sejenis (FMCG, HoReCa, Manufaktur Makanan) | Data harga acuan bahan baku (minyak goreng, telur, terigu, gula) dari toko resmi & grosir. | Membandingkan penawaran supplier konvensional dengan harga pasar e-commerce sebelum PO dirilis. |
+| **Procurement & Purchasing B2B (Primer)** | Manajer Pembelian Jalanin Web & perusahaan sejenis (FMCG, HoReCa, Manufaktur Makanan) | Data harga acuan bahan baku (minyak goreng, telur, terigu, gula) dari toko resmi & grosir. | Membandingkan penawaran supplier konvensional dengan harga pasar e-commerce sebelum PO dirilis. |
 | **Finance & Cost Control (Sekunder)** | Tim Keuangan & Budgeting | Prediksi inflasi bahan baku, pelaporan tren bulanan, audit pengadaan. | Mengunduh rekap bulanan CSV/XLSX untuk audit kewajaran harga belanja perusahaan. |
 | **Supply Chain & Inventory Strategist** | Perencana Pasokan | Identifikasi stok langka, gejolak harga regional di berbagai kota besar. | Mengamati pergerakan harga toko di Jakarta, Surabaya, Semarang, dan Medan. |
 | **Pemilik Toko Grosir / Reseller Online** | Pedagang skala menengah yang menjual di marketplace | Menjaga daya saing harga jual agar tidak terlalu mahal atau boncos. | Menerima notifikasi harian saat kompetitor menurunkan harga produk serupa. |
@@ -96,7 +96,7 @@ Rendah │ Cek Manual Copy-Paste                Layanan Riset Data Agensi Besar
 | **Kapasitas Produk** | 5 – 20 SKU bahan pokok terdaftar (minyak, beras, gula, telur) | 500 – 10.000+ SKU per tenant multi-kategori |
 | **Frekuensi Scraping** | Terjadwal 1x sehari (pukul 06:00 WIB) + 1x pemicu manual via tombol UI | Pilihan per jam, harian, mingguan, kustom cron |
 | **Output Data** | REST API JSON standar + Export CSV/Excel flat file | Webhook push real-time, integrasi SAP/Odoo/Jurnal, BI Connector |
-| **Manajemen User** | Single-tenant (1 akun admin JalaninWeb + 1 akun tim PT. MAKA) | Multi-tenant SaaS, RBAC (Admin, Procurement, Finance, Viewer) |
+| **Manajemen User** | Single-tenant (1 akun admin JalaninWeb + 1 akun tim Jalanin Web) | Multi-tenant SaaS, RBAC (Admin, Procurement, Finance, Viewer) |
 | **Visualisasi UI** | Tabel data harga terbaru, filter marketplace, status job scraping | Grafik time-series interaktif, chart perbandingan vendor, heatmap harga |
 | **Notifikasi** | Simple Telegram bot / Email log error | WhatsApp Gateway bisnis (alert lonjakan harga & kegagalan adapter) |
 | **AI Matching** | Exact SKU Match & Normalisasi RegEx manual | Semantic Vector AI Matching (mencocokkan "Bimoli 2L" vs "Minyak Goreng Bimoli Pouch 2000 ml") |
@@ -115,7 +115,7 @@ Sistem APS **TIDAK** mencakup hal-hal berikut:
 
 ## 8. Model Bisnis & Skema Monetisasi
 
-### 8.1 Model A: Enterprise Solution Sekali Jadi (Dedicated Project untuk PT. MAKA)
+### 8.1 Model A: Enterprise Solution Sekali Jadi (Dedicated Project untuk Jalanin Web)
 - **Biaya Implementasi (Setup Fee):** Pembangunan sistem, setup VPS, integrasi API ke ERP internal, penyesuaian SKU katalog pangan.
 - **Biaya Pemeliharaan (SLA Maintenance Retainer):** Biaya bulanan untuk update adapter ketika struktur e-commerce berubah, monitoring server, dan backup rutin.
 
@@ -124,7 +124,7 @@ Sistem APS **TIDAK** mencakup hal-hal berikut:
 |---|---|---|---|---|---|
 | **Starter** | UMKM / Toko Online | Max 25 SKU | 1x Sehari | Dashboard + CSV | Rp 299.000 / bln |
 | **Business** | Distributor / Supplier | Max 100 SKU | 2x Sehari | Dashboard + CSV + API (60 req/min) | Rp 990.000 / bln |
-| **Enterprise (PT. MAKA)** | Korporasi / Pabrik | Max 500 SKU | Fleksibel (Hourly/Custom) | Custom ERP Webhook + Dedicated IP + Support Prioritas | Mulai Rp 3.500.000 / bln |
+| **Enterprise (Jalanin Web)** | Korporasi / Pabrik | Max 500 SKU | Fleksibel (Hourly/Custom) | Custom ERP Webhook + Dedicated IP + Support Prioritas | Mulai Rp 3.500.000 / bln |
 
 ---
 
@@ -136,11 +136,11 @@ Sistem APS **TIDAK** mencakup hal-hal berikut:
 | **Price Data Accuracy** | Sampel audit manual: harga di DB sama persis dengan harga listing publik | 100% akurat | 99.8% akurat |
 | **Job Execution Time** | Rata-rata waktu scraping per SKU | < 15 detik/SKU | < 8 detik/SKU |
 | **System Uptime** | API dan dashboard availability | ≥ 98% | ≥ 99.5% |
-| **ERP Ingestion Readiness**| Payload API JSON dapat langsung dibaca skrip konsumsi ERP PT. MAKA | Lolos uji integrasi | Zero-breakage contract |
+| **ERP Ingestion Readiness**| Payload API JSON dapat langsung dibaca skrip konsumsi ERP Jalanin Web | Lolos uji integrasi | Zero-breakage contract |
 
 ---
 
 ## 10. Pertanyaan Terbuka & Keputusan Strategis
 - [x] **Stack Web:** Disepakati kombinasi arsitektur terpisah — Python Worker untuk Scraper, dan Web Dashboard modern (Laravel 11 + Livewire/Alpine ATAU Next.js/FastAPI) yang terhubung ke PostgreSQL.
-- [ ] **Akses Jaringan PT. MAKA:** Apakah server ERP PT. MAKA membutuhkan whitelist IP statis dari VPS APS? *(Perlu verifikasi tim IT PT. MAKA)*.
-- [ ] **Katalog SKU Awal:** Daftar 10 link produk acuan pertama dari PT. MAKA untuk kalibrasi adapter tahap awal.
+- [ ] **Akses Jaringan Jalanin Web:** Apakah server ERP Jalanin Web membutuhkan whitelist IP statis dari VPS APS? *(Perlu verifikasi tim IT Jalanin Web)*.
+- [ ] **Katalog SKU Awal:** Daftar 10 link produk acuan pertama dari Jalanin Web untuk kalibrasi adapter tahap awal.

@@ -9,7 +9,7 @@
 ---
 
 ## Ringkasan Eksekutif
-Dokumen ini mendefinisikan fungsionalitas penyajian **Hasil Scraping & Analisis Riwayat Harga (Price History)**. Modul ini mengubah rekaman data mentah menjadi wawasan bisnis (*business intelligence*) yang dapat langsung dimanfaatkan oleh tim procurement dan finance PT. MAKA. Fitur mencakup tabel harga terbaru interaktif, indikator kesegaran data (*freshness indicator*), deteksi anomali, kalkulasi harga per satuan basis (unit price), serta grafik tren pergerakan harga komoditas.
+Dokumen ini mendefinisikan fungsionalitas penyajian **Hasil Scraping & Analisis Riwayat Harga (Price History)**. Modul ini mengubah rekaman data mentah menjadi wawasan bisnis (*business intelligence*) yang dapat langsung dimanfaatkan oleh tim procurement dan finance Jalanin Web. Fitur mencakup tabel harga terbaru interaktif, indikator kesegaran data (*freshness indicator*), deteksi anomali, kalkulasi harga per satuan basis (unit price), serta grafik tren pergerakan harga komoditas.
 
 ---
 
@@ -112,4 +112,4 @@ Mengembalikan harga terbaru dan riwayat pergerakan harga untuk 1 produk.
 ---
 
 ## 7. Pertanyaan Terbuka Dokumen 07
-- [ ] Apakah PT. MAKA membutuhkan notifikasi threshold harga (misal alert saat harga minyak turun di bawah Rp 32.000/2L)? *(Catatan: Masuk roadmap Fase 2)*.
+- [ ] Apakah Jalanin Web membutuhkan notifikasi threshold harga (misal alert saat harga minyak turun di bawah Rp 32.000/2L)? *(Catatan: Masuk roadmap Fase 2)*.

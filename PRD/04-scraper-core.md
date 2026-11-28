@@ -147,7 +147,7 @@ Engine menerapkan aturan validasi ketat sebelum data disetujui:
 2. **Filter Trik Varian Palsu:** Seringkali penjual di marketplace membuat listing "Minyak Goreng 2L" dengan harga Rp2.000, padahal harga itu untuk varian "Corong Plastik / Bubble Wrap". Sistem mendeteksi nama varian terpilih; jika nama varian tidak mengandung kata kunci komoditas yang dicari, produk ditolak.
 3. **Deteksi Lonjakan Harga (Tiered Price Anomaly Detection):**
    - Sistem membandingkan harga yang diekstrak dengan rata-rata bergerak 7 hari sebelumnya (*7-day moving average*) untuk Watch Item tersebut.
-   - **Tier 1 (Warning Alert > 25%):** Jika deviasi harga naik/turun > 25%, sistem mengirim notifikasi peringatan harian ke tim procurement PT. MAKA.
+   - **Tier 1 (Warning Alert > 25%):** Jika deviasi harga naik/turun > 25%, sistem mengirim notifikasi peringatan harian ke tim procurement Jalanin Web.
    - **Tier 2 (Critical Anomaly Flag > 50%):** Jika deviasi harga > 50%, flag `is_anomalous = TRUE` disematkan di database dan alert kritis dikirim ke tim engineering untuk verifikasi indikasi kesalahan varian / penipuan toko.
 
 ### Tahap 4: Normalize (Standarisasi Satuan)

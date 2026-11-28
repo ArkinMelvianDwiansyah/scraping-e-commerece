@@ -24,7 +24,7 @@ Platform web multi-user tempat user memasukkan produk yang ingin dipantau, lalu 
 
 | Segmen | Kebutuhan utama | Contoh |
 | --- | --- | --- |
-| Tim procurement / supply chain | Pantau harga bahan baku | PT. MAKA (calon klien) |
+| Tim procurement / supply chain | Pantau harga bahan baku | Jalanin Web (calon klien) |
 | Tim finance | Laporan tren harga | \[isi\] |
 | \[isi\] | \[isi\] | \[isi\] |
 
@@ -55,9 +55,9 @@ Platform web multi-user tempat user memasukkan produk yang ingin dipantau, lalu 
 ### 1.7 Pertanyaan terbuka
 
 - [ ] Model bisnis: proyek sekali jadi, langganan, atau keduanya?
-- [ ] Produk ini khusus PT. MAKA atau dibuat multi-tenant untuk klien lain?
+- [ ] Produk ini khusus Jalanin Web atau dibuat multi-tenant untuk klien lain?
 - [ ] Platform pertama yang diuji: Shopee, Tokopedia, atau yang lain?
-- [ ] Format data yang diterima ERP PT. MAKA?
+- [ ] Format data yang diterima ERP Jalanin Web?
 
 ## 2. PRD
 
@@ -256,7 +256,7 @@ Kamu adalah Senior Product Manager sekaligus Software Architect dengan pengalama
 # KONTEKS
 Saya founder agensi web development (JalaninWeb) dan bekerja di bidang network engineering. Saya ingin membangun platform web scraping harga produk dari beberapa e-commerce Indonesia.
 
-Calon klien pertama: PT. MAKA, perusahaan yang ingin menarik harga produk bahan pokok (minyak goreng, telur, dll.) dari e-commerce secara rutin. Kebutuhan mereka: output API JSON langsung ke ERP (CSV sebagai cadangan), produk bisa banyak, dan kebutuhan akan bertambah dari tim finance dan supply chain. Mereka masih tahap eksplorasi vendor, jadi saya menyiapkan PoC dulu.
+Calon klien pertama: Jalanin Web, perusahaan yang ingin menarik harga produk bahan pokok (minyak goreng, telur, dll.) dari e-commerce secara rutin. Kebutuhan mereka: output API JSON langsung ke ERP (CSV sebagai cadangan), produk bisa banyak, dan kebutuhan akan bertambah dari tim finance dan supply chain. Mereka masih tahap eksplorasi vendor, jadi saya menyiapkan PoC dulu.
 
 Konsep produk: user register/login ke website, memasukkan produk yang ingin dipantau (kata kunci atau link) dan memilih e-commerce, field data, serta frekuensi. Sistem menjalankan scraping terjadwal, menyimpan riwayat harga, lalu menampilkan hasil di tabel/grafik dan menyediakan export serta API.
 

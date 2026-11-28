@@ -17,7 +17,7 @@ Dokumen ini mendefinisikan pilar keandalan sistem (**Observability & SRE**) untu
 
 - **US-MON-01:** *Sebagai Lead Engineer (Arkin)*, saya ingin menerima notifikasi instan via Telegram/Email ketika sebuah adapter e-commerce mengalami kegagalan berturut-turut, agar saya dapat segera mengupdate selector parser sebelum klien komplain.
 - **US-MON-02:** *Sebagai Admin Sistem*, saya ingin melihat dashboard metriks kesehatan job scraping (Success Rate %, rata-rata durasi, jumlah job gagal), agar saya bisa memantau kondisi operasional harian.
-- **US-MON-03:** *Sebagai Manajer Procurement PT. MAKA*, saya ingin menerima email peringatan harian (Tier 1 Warning Alert) jika ada komoditas pangan yang melonjak harganya > 25%, agar tim kami dapat mengambil tindakan mitigasi purchasing.
+- **US-MON-03:** *Sebagai Manajer Procurement Jalanin Web*, saya ingin menerima email peringatan harian (Tier 1 Warning Alert) jika ada komoditas pangan yang melonjak harganya > 25%, agar tim kami dapat mengambil tindakan mitigasi purchasing.
 
 ---
 
@@ -84,7 +84,7 @@ Jika terjadi error pada parser:
 1. **Rule 1 - Adapter Breaker:** Jika sebuah marketplace mengalami 3 kali kegagalan scraping berturut-turut pada produk yang berbeda, sistem mengirim alert bahaya:  
    *`🚨 [CRITICAL] Adapter Tokopedia berpotensi rusak! 3 kegagalan berturut-turut pada selektor harga. Periksa snapshot sekarang.`*
 2. **Rule 2 - Tiered Price Alerts:**
-   - **Tier 1 (Warning Alert > 25%):** Email rekap harian dikirimkan ke tim procurement PT. MAKA jika harga komoditas naik/turun > 25% dari rata-rata 7 hari.
+   - **Tier 1 (Warning Alert > 25%):** Email rekap harian dikirimkan ke tim procurement Jalanin Web jika harga komoditas naik/turun > 25% dari rata-rata 7 hari.
    - **Tier 2 (Critical Anomaly Alert > 50%):** Notifikasi instan via Telegram dikirim ke tim engineering jika selisih harga > 50%, menandai perlunya verifikasi potensi error parser atau trik varian seller.
 3. **Rule 3 - Daily Summary:** Setiap pukul 07:00 WIB (setelah batch subuh selesai), sistem mengirimkan ringkasan status eksekusi:  
    *`📊 [APS DAILY REPORT] Total SKU: 20 | Sukses: 19 (95%) | Gagal: 1 | Durasi Total: 2m 14s.`*
@@ -98,4 +98,4 @@ Jika terjadi error pada parser:
 ---
 
 ## 6. Pertanyaan Terbuka Dokumen 10
-- [ ] Apakah tim PT. MAKA menginginkan invite ke grup Telegram monitoring atau cukup laporan rekap email mingguan? *(Rekomendasi: Telegram untuk tim teknis JalaninWeb, Email mingguan untuk manajemen PT. MAKA)*.
+- [ ] Apakah tim Jalanin Web menginginkan invite ke grup Telegram monitoring atau cukup laporan rekap email mingguan? *(Rekomendasi: Telegram untuk tim teknis JalaninWeb, Email mingguan untuk manajemen Jalanin Web)*.

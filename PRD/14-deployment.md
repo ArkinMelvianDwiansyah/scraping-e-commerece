@@ -126,9 +126,9 @@ WantedBy=multi-user.target
 | Fase | Durasi | Target Capaian (Deliverables) |
 |---|:---:|---|
 | **Fase 1: Foundation (Minggu 1)** | 5 Hari Kerja | - Setup struktur folder & database PostgreSQL.<br/>- Modul Autentikasi dasar (M03).<br/>- Scraper Core & Adapter Tokopedia PoC (M04, M05).<br/>- Unit test parser Tokopedia dengan file fixtures nyata. |
-| **Fase 2: Core Features (Minggu 2)** | 5 Hari Kerja | - CRUD Watch Items (M06).<br/>- Integrasi antrean scheduler Redis subuh.<br/>- Penyajian tabel hasil scraping & ekspor CSV (M07, M08).<br/>- Endpoint REST API dasar untuk konsumsi ERP (M09).<br/>- **Penyelesaian Milestone PoC PT. MAKA**. |
+| **Fase 2: Core Features (Minggu 2)** | 5 Hari Kerja | - CRUD Watch Items (M06).<br/>- Integrasi antrean scheduler Redis subuh.<br/>- Penyajian tabel hasil scraping & ekspor CSV (M07, M08).<br/>- Endpoint REST API dasar untuk konsumsi ERP (M09).<br/>- **Penyelesaian Milestone PoC Jalanin Web**. |
 | **Fase 3: Expansion & Polish (Minggu 3-4)** | 10 Hari Kerja | - Integrasi Adapter Shopee & Sumber Acuan PIHPS.<br/>- Monitoring Telegram bot & alert email otomatis (M10).<br/>- Polish antarmuka web dashboard responsif (M12).<br/>- Deployment ke VPS produksi aaPanel. |
-| **Fase 4: Enterprise Scale (Bulan 2+)** | Berkelanjutan | - Visualisasi grafik tren historis 90 hari.<br/>- Impor masal Excel & matching produk berbantu AI.<br/>- Push webhook otomatis ke server ERP PT. MAKA. |
+| **Fase 4: Enterprise Scale (Bulan 2+)** | Berkelanjutan | - Visualisasi grafik tren historis 90 hari.<br/>- Impor masal Excel & matching produk berbantu AI.<br/>- Push webhook otomatis ke server ERP Jalanin Web. |
 
 ---
 
@@ -147,4 +147,4 @@ Jika versi baru yang di-deploy mengalami kegagalan ekstraksi kritis di lingkunga
 
 ## 7. Pertanyaan Terbuka Dokumen 14
 - [x] **Panel VPS:** Dikonfirmasi menggunakan aaPanel pada VPS Ubuntu 22.04 LTS untuk kemudahan pengelolaan Nginx vhost, SSL otomatis, dan isolasi direktori `/www/wwwroot`.
-- [ ] Apakah PT. MAKA memerlukan koneksi private VPN (misal WireGuard / IPsec) antara server APS dan server ERP internal mereka? *(Standar PoC: Melalui HTTPS publik aman dengan API Key)*.
+- [ ] Apakah Jalanin Web memerlukan koneksi private VPN (misal WireGuard / IPsec) antara server APS dan server ERP internal mereka? *(Standar PoC: Melalui HTTPS publik aman dengan API Key)*.

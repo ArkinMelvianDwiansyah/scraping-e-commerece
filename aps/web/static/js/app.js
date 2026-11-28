@@ -747,7 +747,7 @@ const APS_TOUR_STEPS = [
     category: "Utama • Semua Role",
     badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
     href: "/own-products",
-    description: "Master katalog produk PT. MAKA yang menjadi tolok ukur (acuan) perbandingan harga dan margin melawan pasar kompetitor.",
+    description: "Master katalog produk Jalanin Web yang menjadi tolok ukur (acuan) perbandingan harga dan margin melawan pasar kompetitor.",
     bullets: [
       "Tambah SKU manual atau upload massal via file CSV sesuai template yang disediakan.",
       "Isi Harga Pokok (HPP/Cost), Harga Target Jual, dan Batas Minimum Margin (%).",
@@ -822,7 +822,7 @@ const APS_TOUR_STEPS = [
     category: "Pantauan & Otomasi • Semua Role",
     badgeClass: "bg-teal-100 text-teal-800 border-teal-200",
     href: "/watch-items",
-    description: "Daftar URL produk atau keyword acuan PT. MAKA yang didaftarkan untuk dipantau harganya secara rutin.",
+    description: "Daftar URL produk atau keyword acuan Jalanin Web yang didaftarkan untuk dipantau harganya secara rutin.",
     bullets: [
       "Klik '+ Tambah Pantauan' untuk mendaftarkan link spesifik Tokopedia/Shopee.",
       "Gunakan tombol 'Scrape' pada tiap baris untuk menarik harga terbaru saat itu juga."

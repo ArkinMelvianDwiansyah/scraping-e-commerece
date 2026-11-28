@@ -1372,7 +1372,7 @@ async def list_own_products(
     session: AsyncSession = Depends(get_db_session),
     user: User = Depends(verify_api_key),
 ):
-    """List internal products / sales SKUs with mappings count (shared PT. MAKA workspace)."""
+    """List internal products / sales SKUs with mappings count (shared Jalanin Web workspace)."""
     stmt = select(OwnProduct).order_by(desc(OwnProduct.created_at))
     res = await session.execute(stmt)
     products = res.scalars().all()
@@ -1412,7 +1412,7 @@ async def create_own_product(
     user: User = Depends(verify_api_key),
 ):
     """Register a new sales SKU with unique SKU constraint."""
-    # Check duplicate SKU across shared PT. MAKA workspace
+    # Check duplicate SKU across shared Jalanin Web workspace
     dup_stmt = select(OwnProduct).where(OwnProduct.sku == payload.sku.strip().upper())
     existing = (await session.execute(dup_stmt)).scalars().first()
     if existing:
@@ -1425,7 +1425,7 @@ async def create_own_product(
         user_id=user.id,
         sku=payload.sku.strip().upper(),
         name=payload.name.strip(),
-        brand=payload.brand or "PT. MAKA",
+        brand=payload.brand or "Jalanin Web",
         category=payload.category or "Pangan",
         unit_category=payload.unit_category.upper(),
         unit_quantity=payload.unit_quantity,
@@ -1544,7 +1544,7 @@ async def upload_own_products_csv(
                 user_id=user.id,
                 sku=sku,
                 name=name,
-                brand=row.get("brand") or "PT. MAKA",
+                brand=row.get("brand") or "Jalanin Web",
                 category=row.get("category") or "Pangan",
                 unit_category=unit_cat,
                 unit_quantity=unit_qty,
@@ -1858,7 +1858,7 @@ async def get_sales_summary(
 
     # Our Price Position
     our_price = float(primary_own.target_price) if primary_own else (market_median * 0.95 if market_median else 0)
-    our_sku_name = primary_own.name if primary_own else "Produk Acuan PT. MAKA"
+    our_sku_name = primary_own.name if primary_own else "Produk Acuan Jalanin Web"
 
     if market_median > 0:
         delta_pct = round(((our_price - market_median) / market_median) * 100, 1)

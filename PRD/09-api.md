@@ -9,7 +9,7 @@
 ---
 
 ## Ringkasan Eksekutif
-Dokumen ini merupakan kontrak resmi antarmuka pemrograman aplikasi (**RESTful API v1**) untuk sistem APS. Modul ini dirancang secara khusus untuk memenuhi kebutuhan integrasi mesin-ke-mesin (*M2M*) dengan sistem **ERP PT. MAKA** (dan sistem internal klien lainnya). Seluruh endpoint menggunakan standar JSON, diamankan melalui header token kriptografis, dilengkapi paginasi cursor yang stabil, serta memiliki penanganan error yang tegas dan informatif.
+Dokumen ini merupakan kontrak resmi antarmuka pemrograman aplikasi (**RESTful API v1**) untuk sistem APS. Modul ini dirancang secara khusus untuk memenuhi kebutuhan integrasi mesin-ke-mesin (*M2M*) dengan sistem **ERP Jalanin Web** (dan sistem internal klien lainnya). Seluruh endpoint menggunakan standar JSON, diamankan melalui header token kriptografis, dilengkapi paginasi cursor yang stabil, serta memiliki penanganan error yang tegas dan informatif.
 
 ---
 
@@ -134,7 +134,7 @@ Mengambil data harga terkini beserta deret waktu riwayat harga untuk 1 produk.
 ---
 
 ### 2.3 `GET /api/v1/results`
-Menarik seluruh hasil scraping terbaru lintas produk (Sangat cocok untuk penarikan batch rutin oleh ERP PT. MAKA setiap subuh).
+Menarik seluruh hasil scraping terbaru lintas produk (Sangat cocok untuk penarikan batch rutin oleh ERP Jalanin Web setiap subuh).
 
 #### Query Parameters
 - `date` *(optional)*: Format `YYYY-MM-DD` (default hari ini).
@@ -240,4 +240,4 @@ Jika terjadi kegagalan request, API selalu mengembalikan format error standar:
 ---
 
 ## 5. Pertanyaan Terbuka Dokumen 09
-- [ ] Apakah sistem ERP PT. MAKA membutuhkan notifikasi aktif berbasis Webhook (Push API) ketika job scraping harian selesai? *(Catatan: Disediakan pada Fase 2)*.
+- [ ] Apakah sistem ERP Jalanin Web membutuhkan notifikasi aktif berbasis Webhook (Push API) ketika job scraping harian selesai? *(Catatan: Disediakan pada Fase 2)*.

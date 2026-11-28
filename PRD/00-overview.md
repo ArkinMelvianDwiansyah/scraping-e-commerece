@@ -27,7 +27,7 @@ Dokumen ini merupakan gerbang utama spesifikasi fungsional dan teknis untuk sist
 | **Job Queue** | Antrean kerja terdistribusi (Redis + Celery/Arq) yang mengatur jadwal dan antrean scraping secara non-blocking dan toleran terhadap kegagalan. |
 | **Idempotency** | Sifat operasi di mana eksekusi berulang terhadap job yang sama pada timestamp yang sama tidak akan menduplikasi baris riwayat data harga. |
 | **Rate Limiter** | Mekanisme pembatas laju request HTTP/browser untuk menjaga agar scraping tetap ramah dan tidak memicu proteksi throttling dari web target. |
-| **ERP (Enterprise Resource Planning)**| Sistem informasi internal perusahaan klien (PT. MAKA) yang mengonsumsi data harga terstruktur via API endpoint APS. |
+| **ERP (Enterprise Resource Planning)**| Sistem informasi internal perusahaan klien (Jalanin Web) yang mengonsumsi data harga terstruktur via API endpoint APS. |
 | **RBAC (Role-Based Access Control)** | Pembatasan hak akses sistem berdasarkan peran pengguna (Admin, User/Client, Read-Only Viewer). |
 | **Affiliate/Public API Fallback** | Jalur integrasi data resmi atau alternatif ketika halaman scraping publik mengalami proteksi bot tingkat tinggi. |
 | **Dead-Letter Queue (DLQ)** | Antrean penyimpanan job scraping yang telah gagal berulang kali setelah batas retry maksimal untuk diinvestigasi oleh teknisi. |
@@ -87,11 +87,11 @@ Contoh:
 |---|---|---|
 | **Arkin (JalaninWeb)** | Project Owner & Lead Architect | Menentukan arah produk, infrastruktur server, dan delivery akhir. |
 | **AI Coding Agent** | Autonomous Core Developer | Mengimplementasikan kode backend/frontend sesuai spesifikasi PRD modular. |
-| **Tim Procurement PT. MAKA** | Lead Customer & Feedback Provider | Menentukan daftar SKU kritis (minyak, telur, dsb.) dan memverifikasi kegunaan output data. |
-| **Tim IT PT. MAKA** | ERP Integration Partner | Menentukan skema konsumsi API JSON untuk ditarik ke sistem gudang/ERP internal mereka. |
+| **Tim Procurement Jalanin Web** | Lead Customer & Feedback Provider | Menentukan daftar SKU kritis (minyak, telur, dsb.) dan memverifikasi kegunaan output data. |
+| **Tim IT Jalanin Web** | ERP Integration Partner | Menentukan skema konsumsi API JSON untuk ditarik ke sistem gudang/ERP internal mereka. |
 
 ---
 
 ## 5. Pertanyaan Terbuka Dokumen 00
-- [ ] Format serialisasi apa yang paling disukai tim IT PT. MAKA untuk data tanggal di API (ISO-8601 UTC vs Epoch Timestamp)? *(Standar APS: ISO-8601 UTC)*.
-- [ ] Apakah PT. MAKA membutuhkan kustomisasi nama field JSON agar identik 100% dengan database ERP mereka? *(Standar APS: Menyediakan skema canonical standar v1)*.
+- [ ] Format serialisasi apa yang paling disukai tim IT Jalanin Web untuk data tanggal di API (ISO-8601 UTC vs Epoch Timestamp)? *(Standar APS: ISO-8601 UTC)*.
+- [ ] Apakah Jalanin Web membutuhkan kustomisasi nama field JSON agar identik 100% dengan database ERP mereka? *(Standar APS: Menyediakan skema canonical standar v1)*.

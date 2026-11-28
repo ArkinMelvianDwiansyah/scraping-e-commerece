@@ -49,7 +49,7 @@ APS Web App
 ### 3.1 Halaman Dashboard Utama (`/dashboard`)
 ```text
 +-----------------------------------------------------------------------------------+
-|  [APS Logo]  Produk Pantauan   Hasil Scraping   Ekspor Data   API Keys   [Akun: MAKA v] |
+|  [APS Logo]  Produk Pantauan   Hasil Scraping   Ekspor Data   API Keys   [Akun: Jalanin Web v] |
 +-----------------------------------------------------------------------------------+
 |  RINGKASAN MONITORING HARGA                             [ + Tambah Produk Pantauan ]|
 |                                                                                   |
@@ -107,4 +107,4 @@ Keberhasilan interpretasi data sangat bergantung pada kejelasan waktu pengambila
 ---
 
 ## 6. Pertanyaan Terbuka Dokumen 12
-- [ ] Apakah PT. MAKA menyukai tema antarmuka terang (*Light Mode*) secara permanen atau membutuhkan toggle *Dark Mode*? *(Standar PoC: Light Mode korporat bersih)*.
+- [ ] Apakah Jalanin Web menyukai tema antarmuka terang (*Light Mode*) secara permanen atau membutuhkan toggle *Dark Mode*? *(Standar PoC: Light Mode korporat bersih)*.

@@ -9,7 +9,7 @@
 ---
 
 ## Ringkasan Eksekutif
-Dokumen ini merinci spesifikasi teknis adapter untuk target platform e-commerce utama di Indonesia, dengan fokus awal pada **Tokopedia** dan **Shopee**, serta integrasi **Sumber Data Acuan Pangan Nasional (PIHPS Bank Indonesia & BPS)** sebagai sumber cadangan resmi untuk kebutuhan pemantauan harga sembako PT. MAKA. Setiap platform dilengkapi analisis pola URL, keandalan field, kebutuhan JavaScript rendering, mitigasi risiko anti-bot, dan rencana kontingensi.
+Dokumen ini merinci spesifikasi teknis adapter untuk target platform e-commerce utama di Indonesia, dengan fokus awal pada **Tokopedia** dan **Shopee**, serta integrasi **Sumber Data Acuan Pangan Nasional (PIHPS Bank Indonesia & BPS)** sebagai sumber cadangan resmi untuk kebutuhan pemantauan harga sembako Jalanin Web. Setiap platform dilengkapi analisis pola URL, keandalan field, kebutuhan JavaScript rendering, mitigasi risiko anti-bot, dan rencana kontingensi.
 
 ---
 
@@ -84,7 +84,7 @@ Untuk kebutuhan analisis pasar dan intelijen kompetitor, adapter Tokopedia mendu
 
 ## 3. Sumber Data Acuan Pangan Nasional (PIHPS & BPS)
 
-Sebagai pemenuhan kebutuhan khusus klien **PT. MAKA** untuk pemantauan bahan pokok strategis (minyak goreng curah/kemasan, telur ayam, gula pasir, beras medium/premium):
+Sebagai pemenuhan kebutuhan khusus klien **Jalanin Web** untuk pemantauan bahan pokok strategis (minyak goreng curah/kemasan, telur ayam, gula pasir, beras medium/premium):
 
 ### 3.1 Portal PIHPS (Pusat Informasi Harga Pangan Strategis Nasional - Bank Indonesia)
 - **URL Acuan:** `https://www.bi.go.id/hargapangan` atau data agregat hargapangan.id
@@ -111,4 +111,4 @@ Bagi developer atau AI Coding Agent yang menambahkan adapter baru (misal `Bukala
 ---
 
 ## 5. Pertanyaan Terbuka Dokumen 05
-- [ ] Apakah PT. MAKA memprioritaskan toko kategori Official Store saja di Tokopedia untuk menjamin keaslian barang? *(Rekomendasi: Tambahkan opsi filter 'Hanya Toko Resmi' pada pengaturan Watch Item)*.
+- [ ] Apakah Jalanin Web memprioritaskan toko kategori Official Store saja di Tokopedia untuk menjamin keaslian barang? *(Rekomendasi: Tambahkan opsi filter 'Hanya Toko Resmi' pada pengaturan Watch Item)*.

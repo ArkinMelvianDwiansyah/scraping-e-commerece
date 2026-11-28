@@ -3,7 +3,7 @@
 **Versi:** 1.0.0  
 **Tanggal:** 20 November 2026  
 **Status:** Disetujui  
-**Target Utama:** Delivery PoC untuk PT. MAKA (Minggu 1-2) & Scale Up SaaS (Bulan 2+)
+**Target Utama:** Delivery PoC untuk Jalanin Web (Minggu 1-2) & Scale Up SaaS (Bulan 2+)
 
 ---
 
@@ -33,17 +33,17 @@ flowchart LR
 
 ---
 
-### Fase 2: Core Business Features & PoC PT. MAKA (Minggu 2)
+### Fase 2: Core Business Features & PoC Jalanin Web (Minggu 2)
 *Fokus Utama: Manajemen Watch Items, integrasi antrean job subuh, penyajian tabel harga, ekspor CSV, dan API siap konsumsi ERP.*
 
 | ID Task | Nama Task & Deskripsi | Modul PRD | Estimasi | Dependensi | Kriteria Lulus (DoD) |
 |---|---|:---:|:---:|:---:|---|
-| **T2.1** | CRUD Antarmuka & API Modul Produk Pantauan (Watch Items) dengan batasan kuota | PRD 06 | M | T1.1, T1.5 | User PT. MAKA dapat menambah, mengedit, menonaktifkan produk acuan via web dan API. |
+| **T2.1** | CRUD Antarmuka & API Modul Produk Pantauan (Watch Items) dengan batasan kuota | PRD 06 | M | T1.1, T1.5 | User Jalanin Web dapat menambah, mengedit, menonaktifkan produk acuan via web dan API. |
 | **T2.2** | Integrasi antrean pesan Redis & Celery/Arq worker daemon | PRD 01, 04 | L | T1.2, T2.1 | Pemicu scraping berjalan secara asinkron tanpa memblokir respon HTTP web. |
 | **T2.3** | Penyajian tabel Hasil Scraping interaktif dengan indikator kesegaran data (Freshness) | PRD 07, 12 | M | T2.2 | Data harga terbaru tampil rapi dengan badge warna waktu dan harga per liter/kg. |
 | **T2.4** | Pembangunan Generator Ekspor CSV/XLSX streaming dengan encoding UTF-8 BOM | PRD 08 | S | T2.3 | File CSV berhasil diunduh dan terbuka sempurna di Microsoft Excel Windows tanpa cacat. |
-| **T2.5** | Implementasi katalog endpoint RESTful API v1 (`/products`, `/prices`, `/results`) | PRD 09 | L | T2.1, T2.3 | Payload JSON terstandarisasi berhasil dikonsumsi oleh skrip simulasi ERP PT. MAKA. |
-| **T2.6** | Pengujian integrasi end-to-end (E2E) seluruh alur PoC | PRD 13 | M | T2.1-T2.5 | **MILESTONE PoC TERCAPAI:** Sistem siap didemonstrasikan ke manajemen PT. MAKA. |
+| **T2.5** | Implementasi katalog endpoint RESTful API v1 (`/products`, `/prices`, `/results`) | PRD 09 | L | T2.1, T2.3 | Payload JSON terstandarisasi berhasil dikonsumsi oleh skrip simulasi ERP Jalanin Web. |
+| **T2.6** | Pengujian integrasi end-to-end (E2E) seluruh alur PoC | PRD 13 | M | T2.1-T2.5 | **MILESTONE PoC TERCAPAI:** Sistem siap didemonstrasikan ke manajemen Jalanin Web. |
 
 ---
 
@@ -68,7 +68,7 @@ flowchart LR
 | **T4.2** | Fitur Impor Masal (Bulk Import) via spreadsheet Excel dengan validasi baris | PRD 08 | M | T2.1 | Pendaftaran 50 produk sekaligus dapat diproses dalam waktu < 10 detik. |
 | **T4.3** | Panel Admin Backoffice lengkap (manajemen user, kuota, inspeksi snapshot) | PRD 11 | L | T1.5, T3.4 | Admin JalaninWeb dapat mengelola seluruh tenant dan memantau health sistem via GUI. |
 | **T4.4** | AI Semantic Matching Produk lintas e-commerce | PRD 04, 05 | L | T3.1, T4.1 | Menyamakan SKU otomatis (misal mencocokkan listing varian minyak goreng antar-toko). |
-| **T4.5** | Webhook Push Notifier ke ERP klien | PRD 09 | M | T2.5 | Data harga otomatis di-push ke endpoint ERP PT. MAKA setiap kali scraping selesai. |
+| **T4.5** | Webhook Push Notifier ke ERP klien | PRD 09 | M | T2.5 | Data harga otomatis di-push ke endpoint ERP Jalanin Web setiap kali scraping selesai. |
 
 ---
 
@@ -85,6 +85,6 @@ flowchart LR
 ## 4. Milestone & Tanggal Kunci (Timeline Delivery)
 
 - 🎯 **Milestone 1 (Akhir Minggu 1):** Scraper Engine & Parser Tokopedia Teruji (0 Error pada Test Fixtures).
-- 🎯 **Milestone 2 (Akhir Minggu 2):** **PoC Final Siap Uji PT. MAKA** (Web Dashboard, Penjadwalan, Ekspor CSV, REST API).
+- 🎯 **Milestone 2 (Akhir Minggu 2):** **PoC Final Siap Uji Jalanin Web** (Web Dashboard, Penjadwalan, Ekspor CSV, REST API).
 - 🎯 **Milestone 3 (Akhir Minggu 4):** Produksi VPS aaPanel Live dengan Tokopedia, Shopee, PIHPS & Monitoring Alert.
 - 🎯 **Milestone 4 (Bulan 2):** Rilis Fitur Grafik Analitik & Siap Onboarding Tenant Tambahan.

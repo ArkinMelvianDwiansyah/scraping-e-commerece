@@ -9,13 +9,13 @@
 ---
 
 ## Ringkasan Eksekutif
-Dokumen ini mendefinisikan spesifikasi fitur **Ekspor Data (Export Engine)** dan **Impor Masal (Bulk Import)**. Fitur ekspor dirancang untuk memberikan cadangan data (*fail-safe backup*) bagi tim procurement PT. MAKA dalam format CSV dan Excel (XLSX) yang siap dimasukkan ke lembar kerja finansial atau di-upload manual ke sistem internal. Fitur impor masal memungkinkan pendaftaran puluhan SKU produk sekaligus melalui template spreadsheet standar.
+Dokumen ini mendefinisikan spesifikasi fitur **Ekspor Data (Export Engine)** dan **Impor Masal (Bulk Import)**. Fitur ekspor dirancang untuk memberikan cadangan data (*fail-safe backup*) bagi tim procurement Jalanin Web dalam format CSV dan Excel (XLSX) yang siap dimasukkan ke lembar kerja finansial atau di-upload manual ke sistem internal. Fitur impor masal memungkinkan pendaftaran puluhan SKU produk sekaligus melalui template spreadsheet standar.
 
 ---
 
 ## 1. User Stories
 
-- **US-EXP-01:** *Sebagai Staf Finance PT. MAKA*, saya ingin mengunduh laporan rekap harga bulanan dalam format CSV/Excel dengan satu klik, agar saya bisa melakukan analisis biaya dan audit pengadaan.
+- **US-EXP-01:** *Sebagai Staf Finance Jalanin Web*, saya ingin mengunduh laporan rekap harga bulanan dalam format CSV/Excel dengan satu klik, agar saya bisa melakukan analisis biaya dan audit pengadaan.
 - **US-EXP-02:** *Sebagai Staf Procurement*, saya ingin memfilter data terlebih dahulu (misal: hanya Tokopedia dan hanya bulan November) sebelum menekan tombol ekspor, agar file yang terunduh rapi dan relevan.
 - **US-IMP-01:** *Sebagai Admin Procurement*, saya ingin mengimpor daftar 50 link produk bahan pokok menggunakan file template Excel, agar saya tidak perlu menginput satu per satu secara manual melalui web form.
 - **US-IMP-02:** *Sebagai Admin Procurement*, saya ingin sistem memvalidasi file impor sebelum disimpan (*dry-run validation*), agar jika ada baris URL yang rusak atau salah format, sistem memberikan laporan baris yang keliru.
@@ -38,7 +38,7 @@ Scenario: Ekspor Data Sukses dari Dashboard
 ### 2.2 Impor Masal Produk Pantauan (Fase 2)
 ```gherkin
 Scenario: Upload File Impor dengan Validasi Parsial
-  Given pengguna mengunggah file "Daftar_SKU_PT_MAKA.xlsx" berisi 15 baris data
+  Given pengguna mengunggah file "Daftar_SKU_JalaninWeb.xlsx" berisi 15 baris data
   When sistem memproses validasi baris demi baris:
     - 13 baris memiliki format URL Tokopedia yang valid
     - 2 baris memiliki format link mati / domain di luar Tokopedia & Shopee
@@ -91,4 +91,4 @@ File ekspor memuat kolom-kolom standar berikut:
 ---
 
 ## 6. Pertanyaan Terbuka Dokumen 08
-- [ ] Apakah PT. MAKA membutuhkan pengiriman file ekspor terjadwal otomatis via email setiap Senin pagi? *(Rekomendasi: Tambahkan fitur Scheduled Report Email di Fase 2)*.
+- [ ] Apakah Jalanin Web membutuhkan pengiriman file ekspor terjadwal otomatis via email setiap Senin pagi? *(Rekomendasi: Tambahkan fitur Scheduled Report Email di Fase 2)*.

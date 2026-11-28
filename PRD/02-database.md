@@ -115,7 +115,7 @@ CREATE TABLE roles (
 
 INSERT INTO roles (name, description, permissions) VALUES 
 ('ADMIN', 'Super administrator sistem dengan akses penuh', '{"all": true}'::jsonb),
-('CLIENT_USER', 'Akun tim operasional/klien PT. MAKA', '{"watch_items": ["create", "read", "update", "delete"], "export": true, "api_access": true}'::jsonb),
+('CLIENT_USER', 'Akun tim operasional/klien Jalanin Web', '{"watch_items": ["create", "read", "update", "delete"], "export": true, "api_access": true}'::jsonb),
 ('VIEWER', 'Akses read-only dashboard', '{"watch_items": ["read"], "export": true, "api_access": false}'::jsonb);
 ```
 
@@ -128,7 +128,7 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    organization_name VARCHAR(150) DEFAULT 'PT. MAKA',
+    organization_name VARCHAR(150) DEFAULT 'Jalanin Web',
     max_watch_items INT NOT NULL DEFAULT 20, -- Kuota produk pantauan
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -144,7 +144,7 @@ Token autentikasi untuk akses integrasi ERP atau sistem pihak ketiga.
 CREATE TABLE api_keys (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name VARCHAR(100) NOT NULL, -- Contoh: 'ERP PT MAKA Production'
+    name VARCHAR(100) NOT NULL, -- Contoh: 'ERP Jalanin Web Production'
     key_hash VARCHAR(64) NOT NULL UNIQUE, -- SHA-256 Hash dari token asli
     prefix VARCHAR(10) NOT NULL, -- Contoh: 'aps_live_' untuk identifikasi visual
     last_used_at TIMESTAMPTZ,
@@ -370,4 +370,4 @@ CREATE INDEX idx_audit_logs_user ON audit_logs(user_id, created_at DESC);
 
 ## 4. Pertanyaan Terbuka Dokumen 02
 - [x] **Primary Key Standard:** Menggunakan `UUIDv4` untuk seluruh tabel entitas bisnis demi keamanan ID dan kemudahan integrasi API, serta `BIGSERIAL` untuk tabel riwayat time-series densitas tinggi.
-- [ ] Apakah PT. MAKA membutuhkan pencatatan ongkos kirim (ongkir) per wilayah ke database harga? *(Standar PoC: Harga murni produk; ongkir dicatat di Fase 2)*.
+- [ ] Apakah Jalanin Web membutuhkan pencatatan ongkos kirim (ongkir) per wilayah ke database harga? *(Standar PoC: Harga murni produk; ongkir dicatat di Fase 2)*.

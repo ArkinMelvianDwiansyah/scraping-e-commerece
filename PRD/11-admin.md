@@ -15,7 +15,7 @@ Dokumen ini mendefinisikan fungsionalitas **Admin Control Panel**. Modul ini did
 
 ## 1. User Stories
 
-- **US-ADM-01:** *Sebagai Admin Sistem*, saya ingin melihat daftar seluruh pengguna terdaftar, mengubah status aktif, dan menyetel kuota produk (misal menaikkan kuota PT. MAKA menjadi 50 produk), agar alokasi resource server terkontrol dengan adil.
+- **US-ADM-01:** *Sebagai Admin Sistem*, saya ingin melihat daftar seluruh pengguna terdaftar, mengubah status aktif, dan menyetel kuota produk (misal menaikkan kuota Jalanin Web menjadi 50 produk), agar alokasi resource server terkontrol dengan adil.
 - **US-ADM-02:** *Sebagai Admin Sistem*, saya ingin mengubah status adapter marketplace (misal menandai Tokopedia sebagai `DEGRADED` atau `DISABLED`) dengan satu klik, agar scheduler tidak membebani server saat sebuah platform sedang menerapkan proteksi ketat.
 - **US-ADM-03:** *Sebagai Admin Sistem*, saya ingin menginspeksi snapshot file mentah (HTML/JSON) dari job yang gagal langsung dari dashboard, agar saya dapat mengetahui perubahan elemen CSS tanpa perlu login SSH ke server VPS.
 - **US-ADM-04:** *Sebagai Admin Sistem*, saya ingin membatalkan (cancel) job yang stuck di antrean Redis atau memicu re-run job massal, agar antrean kembali lancar setelah kendala teknis teratasi.
@@ -77,4 +77,4 @@ Scenario: Admin Menginspeksi Raw Snapshot
 ---
 
 ## 6. Pertanyaan Terbuka Dokumen 11
-- [ ] Apakah diperlukan fitur *Impersonation* (Login Sebagai User Klien) untuk membantu tim support JalaninWeb mendiagnosa keluhan tampilan PT. MAKA? *(Rekomendasi: Terapkan pada Fase 2 dengan log audit ketat)*.
+- [ ] Apakah diperlukan fitur *Impersonation* (Login Sebagai User Klien) untuk membantu tim support JalaninWeb mendiagnosa keluhan tampilan Jalanin Web? *(Rekomendasi: Terapkan pada Fase 2 dengan log audit ketat)*.

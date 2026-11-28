@@ -43,7 +43,7 @@ CREATE TABLE `roles` (
 
 INSERT INTO `roles` (`id`, `name`, `description`, `permissions`) VALUES
 ('r-admin-001', 'ADMIN', 'Super administrator sistem dengan akses penuh', '{"all": true}'),
-('r-sales-002', 'SALES', 'Akun tim sales & riset pasar PT. MAKA', '{"sales": true, "comparator": true, "research": true, "export": true}');
+('r-sales-002', 'SALES', 'Akun tim sales & riset pasar Jalanin Web', '{"sales": true, "comparator": true, "research": true, "export": true}');
 
 -- -----------------------------------------------------------------------------
 -- 2. USERS (Admin & Sales)
@@ -54,7 +54,7 @@ CREATE TABLE `users` (
     `email` VARCHAR(255) NOT NULL UNIQUE,
     `name` VARCHAR(150) NOT NULL,
     `password_hash` VARCHAR(255) NOT NULL,
-    `organization_name` VARCHAR(150) DEFAULT 'PT. MAKA',
+    `organization_name` VARCHAR(150) DEFAULT 'Jalanin Web',
     `max_watch_items` INT NOT NULL DEFAULT 20,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -64,8 +64,8 @@ CREATE TABLE `users` (
 
 -- Catatan: jalankan `python setup_database.py` untuk membuat hash PBKDF2-SHA256 otomatis
 INSERT INTO `users` (`id`, `role_id`, `email`, `name`, `password_hash`, `organization_name`, `max_watch_items`, `is_active`) VALUES
-('u-admin-001', 'r-admin-001', 'admin@jalaninweb.com', 'Admin Procurement', 'pbkdf2_sha256$mock$upgrade_via_setup', 'PT. MAKA Procurement', 100, 1),
-('u-sales-002', 'r-sales-002', 'sales@jalaninweb.com', 'Tim Sales PT. MAKA', 'pbkdf2_sha256$mock$upgrade_via_setup', 'PT. MAKA Sales Intelligence', 50, 1);
+('u-admin-001', 'r-admin-001', 'admin@jalaninweb.com', 'Admin Procurement', 'pbkdf2_sha256$mock$upgrade_via_setup', 'Jalanin Web Procurement', 100, 1),
+('u-sales-002', 'r-sales-002', 'sales@jalaninweb.com', 'Tim Sales Jalanin Web', 'pbkdf2_sha256$mock$upgrade_via_setup', 'Jalanin Web Sales Intelligence', 50, 1);
 
 -- -----------------------------------------------------------------------------
 -- 2b. USER SESSIONS (Web Login Sessions)
@@ -230,8 +230,8 @@ CREATE TABLE `own_products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `own_products` (`id`, `user_id`, `sku`, `name`, `brand`, `category`, `unit_category`, `unit_quantity`, `target_price`, `cost_price`, `min_margin_pct`) VALUES
-('op-maka-01', 'u-admin-001', 'MAKA-BIMOLI-2L', 'Minyak Goreng Bimoli Klasik 2 Liter', 'Bimoli', 'Minyak Goreng', 'LITER', 2.00, 36575.00, 30000.00, 18.00),
-('op-maka-02', 'u-admin-001', 'MAKA-BERAS-5KG', 'Beras Premium Super Ramos 5kg', 'MAKA Rice', 'Beras', 'KG', 5.00, 68500.00, 56000.00, 15.00);
+('op-jw-01', 'u-admin-001', 'JW-BIMOLI-2L', 'Minyak Goreng Bimoli Klasik 2 Liter', 'Bimoli', 'Minyak Goreng', 'LITER', 2.00, 36575.00, 30000.00, 18.00),
+('op-jw-02', 'u-admin-001', 'JW-BERAS-5KG', 'Beras Premium Super Ramos 5kg', 'Jalanin Web Rice', 'Beras', 'KG', 5.00, 68500.00, 56000.00, 15.00);
 
 CREATE TABLE `product_mappings` (
     `id` VARCHAR(36) NOT NULL PRIMARY KEY,

@@ -99,7 +99,7 @@ class BulkSearchRequest(BaseModel):
 class OwnProductCreate(BaseModel):
     sku: str = Field(..., json_schema_extra={"example": "SKU-KOPI-ARABIKA-100G"})
     name: str = Field(..., json_schema_extra={"example": "Kopi Arabika Gayo Single Origin 100g"})
-    brand: Optional[str] = "PT. MAKA"
+    brand: Optional[str] = "Jalanin Web"
     category: Optional[str] = "Kopi & Minuman"
     unit_category: str = Field("KG", json_schema_extra={"example": "KG"})
     unit_quantity: Decimal = Field(Decimal("0.10"), json_schema_extra={"example": 0.10})

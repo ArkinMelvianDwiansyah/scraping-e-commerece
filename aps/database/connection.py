@@ -99,7 +99,7 @@ async def init_db() -> None:
         sales_role = await _ensure_role(
             session,
             name="SALES",
-            description="Tim Sales & Market Intelligence PT. MAKA (riset pasar, SKU komparasi, kompetitor, alert, export).",
+            description="Tim Sales & Market Intelligence Jalanin Web (riset pasar, SKU komparasi, kompetitor, alert, export).",
             permissions={
                 "sales": True,
                 "comparator": True,
@@ -130,7 +130,7 @@ async def init_db() -> None:
                 email="admin@jalaninweb.com",
                 name="Admin Procurement",
                 password_hash=hash_password("admin123"),
-                organization_name="PT. MAKA Procurement",
+                organization_name="Jalanin Web Procurement",
                 max_watch_items=100,
                 is_active=True,
             )
@@ -149,9 +149,9 @@ async def init_db() -> None:
             sales_user = User(
                 role_id=sales_role.id,
                 email="sales@jalaninweb.com",
-                name="Tim Sales PT. MAKA",
+                name="Tim Sales Jalanin Web",
                 password_hash=hash_password("sales123"),
-                organization_name="PT. MAKA Sales Intelligence",
+                organization_name="Jalanin Web Sales Intelligence",
                 max_watch_items=50,
                 is_active=True,
             )
@@ -172,7 +172,7 @@ async def init_db() -> None:
             session.add(
                 ApiKey(
                     user_id=admin_user.id,
-                    name="ERP PT MAKA Development Key",
+                    name="ERP Jalanin Web Development Key",
                     key_hash=hashed_key,
                     prefix="aps_live_",
                     is_active=True,

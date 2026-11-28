@@ -51,7 +51,7 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False, index=True)
     name = Column(String(150), nullable=False)
     password_hash = Column(String(255), nullable=False)
-    organization_name = Column(String(150), default="PT. MAKA")
+    organization_name = Column(String(150), default="Jalanin Web")
     max_watch_items = Column(Integer, default=20)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), default=utc_now)
@@ -239,7 +239,7 @@ class PriceHistory(Base):
 
 
 class OwnProduct(Base):
-    """Produk internal PT. MAKA / Sales SKU untuk perbandingan posisi harga pasar."""
+    """Produk internal Jalanin Web / Sales SKU untuk perbandingan posisi harga pasar."""
     __tablename__ = "own_products"
     __table_args__ = (
         UniqueConstraint("user_id", "sku", name="uq_user_own_sku"),
@@ -249,7 +249,7 @@ class OwnProduct(Base):
     user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     sku = Column(String(100), nullable=False)
     name = Column(String(255), nullable=False)
-    brand = Column(String(100), default="PT. MAKA")
+    brand = Column(String(100), default="Jalanin Web")
     category = Column(String(100), default="Pangan")
     unit_category = Column(String(20), default="KG")  # KG, LITER, PCS
     unit_quantity = Column(Numeric(10, 2), default=Decimal("1.00"))

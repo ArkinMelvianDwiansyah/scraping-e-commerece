@@ -9,15 +9,15 @@
 ---
 
 ## Ringkasan Eksekutif
-Dokumen ini mendefinisikan mekanisme keamanan akses sistem APS, mencakup autentikasi pengguna dashboard web berbasis session/cookie terenkripsi, otorisasi berbasis peran (*Role-Based Access Control*), dan penerbitan token *API Key* terenkripsi untuk integrasi mesin-ke-mesin (*machine-to-machine*) dengan ERP PT. MAKA. Sistem memisahkan secara ketat batas data antar-pengguna dan memberlakukan pembatasan laju (*rate limiting*) untuk mencegah penyalahgunaan.
+Dokumen ini mendefinisikan mekanisme keamanan akses sistem APS, mencakup autentikasi pengguna dashboard web berbasis session/cookie terenkripsi, otorisasi berbasis peran (*Role-Based Access Control*), dan penerbitan token *API Key* terenkripsi untuk integrasi mesin-ke-mesin (*machine-to-machine*) dengan ERP Jalanin Web. Sistem memisahkan secara ketat batas data antar-pengguna dan memberlakukan pembatasan laju (*rate limiting*) untuk mencegah penyalahgunaan.
 
 ---
 
 ## 1. User Stories
 
-- **US-AUTH-01:** *Sebagai Admin Sistem*, saya ingin membuatkan akun terisolasi untuk klien PT. MAKA dengan batas kuota produk tertentu, agar klien dapat memantau data harga tanpa melihat data atau konfigurasi milik klien lain.
-- **US-AUTH-02:** *Sebagai Manajer Procurement PT. MAKA*, saya ingin login ke web dashboard secara aman dan dapat mengatur produk yang dipantau, agar saya dapat mengecek fluktuasi harga bahan pokok setiap pagi.
-- **US-AUTH-03:** *Sebagai Lead Engineer IT PT. MAKA*, saya ingin men-generate API Key khusus dengan hak akses baca, agar server ERP internal kami dapat menarik data harga terbaru secara terprogram setiap subuh.
+- **US-AUTH-01:** *Sebagai Admin Sistem*, saya ingin membuatkan akun terisolasi untuk klien Jalanin Web dengan batas kuota produk tertentu, agar klien dapat memantau data harga tanpa melihat data atau konfigurasi milik klien lain.
+- **US-AUTH-02:** *Sebagai Manajer Procurement Jalanin Web*, saya ingin login ke web dashboard secara aman dan dapat mengatur produk yang dipantau, agar saya dapat mengecek fluktuasi harga bahan pokok setiap pagi.
+- **US-AUTH-03:** *Sebagai Lead Engineer IT Jalanin Web*, saya ingin men-generate API Key khusus dengan hak akses baca, agar server ERP internal kami dapat menarik data harga terbaru secara terprogram setiap subuh.
 - **US-AUTH-04:** *Sebagai Admin Sistem*, saya ingin mencabut (revoke) API Key yang dicurigai bocor secara instan, agar integritas sistem tetap terjaga tanpa memutus akun web pengguna.
 - **US-AUTH-05:** *Sebagai Pengguna Terdaftar*, saya ingin dapat mereset password akun melalui email resmi atau admin reset, agar saya tetap dapat mengakses dashboard saat lupa kata sandi.
 
@@ -62,7 +62,7 @@ Scenario: Panggilan API dengan API Key Tidak Valid / Dicabut
 
 ## 3. Matriks Hak Akses (Role-Based Access Control)
 
-| Fitur / Modul | Admin Sistem (JalaninWeb) | Client User (PT. MAKA) | Read-Only Viewer |
+| Fitur / Modul | Admin Sistem (JalaninWeb) | Client User (Jalanin Web) | Read-Only Viewer |
 |---|:---:|:---:|:---:|
 | **Kelola Semua Akun User** | Ya | Tidak | Tidak |
 | **Kelola Adapter Marketplace** | Ya | Tidak | Tidak |
@@ -103,11 +103,11 @@ Scenario: Panggilan API dengan API Key Tidak Valid / Dicabut
 
 ## 6. Skenario Pengujian (Test Scenarios)
 1. Verifikasi brute-force blocking setelah 5 kali salah password berturut-turut.
-2. Verifikasi pengguna PT. MAKA tidak dapat melihat atau memodifikasi Watch Items milik tenant lain.
+2. Verifikasi pengguna Jalanin Web tidak dapat melihat atau memodifikasi Watch Items milik tenant lain.
 3. Verifikasi request API tanpa header `X-API-Key` mengembalikan kode status HTTP 401.
 4. Verifikasi API Key yang telah di-revoke langsung menghasilkan respon 401 pada percobaan berikutnya.
 
 ---
 
 ## 7. Pertanyaan Terbuka Dokumen 03
-- [ ] Apakah PT. MAKA memerlukan fitur Single Sign-On (SSO) berbasis Google Workspace atau SAML di masa depan? *(Catatan: Masuk roadmap Fase Enterprise)*.
+- [ ] Apakah Jalanin Web memerlukan fitur Single Sign-On (SSO) berbasis Google Workspace atau SAML di masa depan? *(Catatan: Masuk roadmap Fase Enterprise)*.

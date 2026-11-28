@@ -12,7 +12,7 @@ def test_own_product_crud(client):
     unique_sku = f"SKU-{uuid.uuid4().hex[:8].upper()}"
     payload = {
         "sku": unique_sku,
-        "name": "Kopi Arabika Spesial MAKA 250g",
+        "name": "Kopi Arabika Spesial Jalanin Web 250g",
         "category": "Kopi",
         "unit_category": "KG",
         "unit_quantity": 0.25,

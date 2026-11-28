@@ -229,9 +229,9 @@ async function handleCSVFileSelected(e) {
 
 function downloadCSVTemplate() {
   const content = "\ufeffsku,name,brand,category,unit_category,unit_quantity,cost_price,target_price\n" +
-                  "SKU-KOPI-100G,Biji Kopi Arabika 100g,PT. MAKA,Kopi,KG,0.1,35000,49000\n" +
-                  "SKU-BIMOLI-2L,Minyak Goreng 2 Liter Pouch,PT. MAKA,Minyak,LITER,2.0,32000,36500\n" +
-                  "SKU-BERAS-5KG,Beras Setra Ramos 5kg,PT. MAKA,Beras,KG,5.0,60000,69000\n";
+                  "SKU-KOPI-100G,Biji Kopi Arabika 100g,Jalanin Web,Kopi,KG,0.1,35000,49000\n" +
+                  "SKU-BIMOLI-2L,Minyak Goreng 2 Liter Pouch,Jalanin Web,Minyak,LITER,2.0,32000,36500\n" +
+                  "SKU-BERAS-5KG,Beras Setra Ramos 5kg,Jalanin Web,Beras,KG,5.0,60000,69000\n";
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

@@ -18,8 +18,8 @@ Dokumen ini menetapkan cetak biru arsitektur teknologi platform **APS (Automated
 ```mermaid
 flowchart TD
     subgraph Klien_Eksternal["Klien & Pengguna"]
-        U_Web["Browser Pengguna (Admin / PT. MAKA)"]
-        U_ERP["Sistem ERP PT. MAKA (API Client)"]
+        U_Web["Browser Pengguna (Admin / Jalanin Web)"]
+        U_ERP["Sistem ERP Jalanin Web (API Client)"]
     end
 
     subgraph Presentation_Layer["Presentation & API Layer (Web Server)"]
@@ -84,13 +84,13 @@ Berikut tahapan lengkap pergerakan data dari pendaftaran produk hingga data diko
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Admin as User / Tim PT. MAKA
+    actor Admin as User / Tim Jalanin Web
     participant Web as Web Dashboard / API
     participant DB as PostgreSQL DB
     participant Queue as Redis Queue
     participant Worker as Python Scraper Worker
     participant Ecom as Target E-Commerce
-    participant ERP as ERP PT. MAKA
+    participant ERP as ERP Jalanin Web
 
     Admin->>Web: Input Watch Item (Contoh: "Minyak Bimoli 2L", Tokopedia)
     Web->>DB: INSERT INTO watch_items (status='ACTIVE', freq='DAILY')

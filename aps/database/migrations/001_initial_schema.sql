@@ -9,14 +9,14 @@
 
 INSERT INTO roles (name, description, permissions) VALUES 
 ('ADMIN', 'Super administrator sistem dengan akses penuh', '{"all": true}'::jsonb),
-('CLIENT_USER', 'Akun tim operasional/klien PT. MAKA', '{"watch_items": ["create", "read", "update", "delete"], "export": true, "api_access": true}'::jsonb),
+('CLIENT_USER', 'Akun tim operasional/klien Jalanin Web', '{"watch_items": ["create", "read", "update", "delete"], "export": true, "api_access": true}'::jsonb),
 ('VIEWER', 'Akses read-only dashboard', '{"watch_items": ["read"], "export": true, "api_access": false}'::jsonb);\n\nCREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     role_id UUID NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
     email VARCHAR(255) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    organization_name VARCHAR(150) DEFAULT 'PT. MAKA',
+    organization_name VARCHAR(150) DEFAULT 'Jalanin Web',
     max_watch_items INT NOT NULL DEFAULT 20, -- Kuota produk pantauan
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -26,7 +26,7 @@ INSERT INTO roles (name, description, permissions) VALUES
 CREATE INDEX idx_users_email ON users(email);\n\nCREATE TABLE api_keys (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name VARCHAR(100) NOT NULL, -- Contoh: 'ERP PT MAKA Production'
+    name VARCHAR(100) NOT NULL, -- Contoh: 'ERP Jalanin Web Production'
     key_hash VARCHAR(64) NOT NULL UNIQUE, -- SHA-256 Hash dari token asli
     prefix VARCHAR(10) NOT NULL, -- Contoh: 'aps_live_' untuk identifikasi visual
     last_used_at TIMESTAMPTZ,
