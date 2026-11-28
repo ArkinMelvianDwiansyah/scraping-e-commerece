@@ -3,6 +3,7 @@
  */
 
 let currentMappingOwnId = null;
+let mappingDirty = false;
 
 async function loadOwnProducts() {
   const tbody = document.getElementById("own-products-tbody");
@@ -88,13 +89,19 @@ async function submitAddOwnProduct(e) {
     const json = await res.json();
     if (json.status === "success") {
       closeAddOwnProductModal();
-      loadOwnProducts();
-      alert("Produk SKU internal berhasil ditambahkan!");
+      const formEl = document.querySelector("#add-own-modal form");
+      if (formEl) formEl.reset();
+      if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+      await loadOwnProducts();
+      if (typeof showApsToast === "function") showApsToast("Produk SKU internal berhasil ditambahkan!");
     } else {
-      alert("Gagal: " + (json.errors ? json.errors.join(", ") : (json.detail ? json.detail.message : "Error")));
+      const errMsg = json.errors ? json.errors.join(", ") : (json.detail ? json.detail.message : "Error");
+      if (typeof showApsToast === "function") showApsToast("Gagal: " + errMsg, "error");
+      else alert("Gagal: " + errMsg);
     }
   } catch (err) {
-    alert("Error server: " + err.message);
+    if (typeof showApsToast === "function") showApsToast("Error server: " + err.message, "error");
+    else alert("Error server: " + err.message);
   } finally {
     btn.disabled = false;
     btn.innerText = "Simpan Produk";
@@ -104,16 +111,22 @@ async function submitAddOwnProduct(e) {
 async function deleteOwnProduct(id) {
   if (!confirm("Yakin ingin menghapus SKU internal ini beserta padanan kompetitornya?")) return;
   try {
-    await fetch(`/api/v1/own-products/${id}`, { method: "DELETE" });
-    loadOwnProducts();
+    const res = await fetch(`/api/v1/own-products/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+      await loadOwnProducts();
+      if (typeof showApsToast === "function") showApsToast("SKU berhasil dihapus.");
+    }
   } catch (e) {
-    alert("Gagal menghapus: " + e.message);
+    if (typeof showApsToast === "function") showApsToast("Gagal menghapus: " + e.message, "error");
+    else alert("Gagal menghapus: " + e.message);
   }
 }
 
 // Modal Mappings
 async function openMappingModal(id, sku, encodedName) {
   currentMappingOwnId = id;
+  mappingDirty = false;
   const modal = document.getElementById("mapping-modal");
   document.getElementById("mapping-own-id").value = id;
   document.getElementById("mapping-target-sku").innerText = `Untuk SKU: [${sku}] ${decodeURIComponent(encodedName)}`;
@@ -123,7 +136,10 @@ async function openMappingModal(id, sku, encodedName) {
 
 function closeMappingModal() {
   document.getElementById("mapping-modal").classList.add("hidden");
-  loadOwnProducts();
+  if (mappingDirty) {
+    mappingDirty = false;
+    loadOwnProducts();
+  }
 }
 
 async function loadExistingMappings(ownId) {
@@ -175,16 +191,17 @@ async function submitProductMapping(e) {
     });
     const json = await res.json();
     if (json.status === "success") {
+      mappingDirty = true;
       document.getElementById("mapping-comp-url").value = "";
       document.getElementById("mapping-comp-name").value = "";
       document.getElementById("mapping-comp-store").value = "";
       loadExistingMappings(currentMappingOwnId);
-      alert("Padanan kompetitor berhasil ditambahkan!");
+      if (typeof showApsToast === "function") showApsToast("Padanan kompetitor berhasil ditambahkan!");
     } else {
-      alert("Gagal: " + (json.errors ? json.errors.join(", ") : "Error"));
+      if (typeof showApsToast === "function") showApsToast("Gagal: " + (json.errors ? json.errors.join(", ") : "Error"), "error");
     }
   } catch (err) {
-    alert("Error: " + err.message);
+    if (typeof showApsToast === "function") showApsToast("Error: " + err.message, "error");
   } finally {
     btn.disabled = false;
     btn.innerText = "Tambahkan Padanan";
@@ -195,9 +212,11 @@ async function deleteMapping(id) {
   if (!confirm("Hapus padanan kompetitor ini?")) return;
   try {
     await fetch(`/api/v1/product-mappings/${id}`, { method: "DELETE" });
+    mappingDirty = true;
     loadExistingMappings(currentMappingOwnId);
+    if (typeof showApsToast === "function") showApsToast("Padanan dihapus.");
   } catch (e) {
-    alert("Gagal menghapus: " + e.message);
+    if (typeof showApsToast === "function") showApsToast("Gagal menghapus: " + e.message, "error");
   }
 }
 
@@ -215,10 +234,11 @@ async function handleCSVFileSelected(e) {
     });
     const json = await res.json();
     if (json.status === "success") {
-      alert(json.data.message || "Upload CSV berhasil diproses!");
-      loadOwnProducts();
+      if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+      await loadOwnProducts();
+      if (typeof showApsToast === "function") showApsToast(json.data.message || "Upload CSV berhasil diproses!");
     } else {
-      alert("Gagal upload CSV: " + (json.errors ? json.errors.join(", ") : "Error format"));
+      if (typeof showApsToast === "function") showApsToast("Gagal upload CSV: " + (json.errors ? json.errors.join(", ") : "Error format"), "error");
     }
   } catch (err) {
     alert("Error upload: " + err.message);
@@ -236,7 +256,7 @@ function downloadCSVTemplate() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "template_sku_pt_maka.csv";
+  a.download = "template_sku_jalanin_web.csv";
   a.click();
   URL.revokeObjectURL(url);
 }

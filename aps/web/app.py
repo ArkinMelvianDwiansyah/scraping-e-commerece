@@ -12,6 +12,7 @@ from typing import Optional, List
 from pydantic import BaseModel
 
 from fastapi import FastAPI, Depends, HTTPException, Query, status, Request, UploadFile, File
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -91,6 +92,18 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+# Compress HTML/JSON/CSS/JS responses >= 500 bytes for faster page & API transfers
+app.add_middleware(GZipMiddleware, minimum_size=500)
+
+
+@app.middleware("http")
+async def add_static_cache_headers(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/static/") and response.status_code == 200:
+        response.headers.setdefault("Cache-Control", "public, max-age=3600")
+    return response
+
 
 # Mount local static files (CSS, JS, assets)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -340,14 +353,26 @@ async def render_dashboard(request: Request):
 @app.get("/comparator", response_class=HTMLResponse, tags=["Dashboard"])
 async def render_comparator(request: Request):
     """Render Keyword Search / Live Market Comparator page."""
-    own_prods = []
-    try:
-        async with async_session_maker() as session:
-            res_own = await session.execute(select(OwnProduct).order_by(OwnProduct.name))
-            own_prods = res_own.scalars().all()
-    except Exception:
-        pass
-    return await _render_protected_page(request, "comparator", "comparator.html", extra_ctx={"own_products": own_prods})
+    async with async_session_maker() as session:
+        user = await get_session_user(request, session)
+        if not user:
+            next_q = urllib.parse.quote(request.url.path or "/comparator", safe="/")
+            return RedirectResponse(url=f"/login?next={next_q}", status_code=status.HTTP_302_FOUND)
+        res_own = await session.execute(select(OwnProduct).order_by(OwnProduct.name))
+        own_prods = res_own.scalars().all()
+
+    role_name = user.role.name if user.role else "SALES"
+    return templates.TemplateResponse(
+        request=request,
+        name="comparator.html",
+        context={
+            "page_name": "comparator",
+            "is_admin": role_name == "ADMIN",
+            "user_role": role_name,
+            "current_user": user,
+            "own_products": own_prods,
+        },
+    )
 
 
 @app.get("/analytics", response_class=HTMLResponse, tags=["Dashboard"])
@@ -435,15 +460,18 @@ async def health_check(session: AsyncSession = Depends(get_db_session)):
 
 @app.get("/api/v1/system/badges", response_model=EnvelopeResponse[dict], tags=["System"])
 async def get_system_badges(session: AsyncSession = Depends(get_db_session)):
-    """Fetch live counts for sidebar badges (own products, unresolved alerts, watch items)."""
-    own_cnt = (await session.execute(select(func.count(OwnProduct.id)))).scalar() or 0
-    alerts_cnt = (await session.execute(select(func.count(AlertEvent.id)).where(AlertEvent.is_acknowledged == False))).scalar() or 0
-    watch_cnt = (await session.execute(select(func.count(WatchItem.id)))).scalar() or 0
+    """Fetch live counts for sidebar badges in a single SQL roundtrip."""
+    stmt = select(
+        select(func.count(OwnProduct.id)).scalar_subquery().label("own_count"),
+        select(func.count(AlertEvent.id)).where(AlertEvent.is_acknowledged == False).scalar_subquery().label("alerts_count"),
+        select(func.count(WatchItem.id)).scalar_subquery().label("watch_count"),
+    )
+    row = (await session.execute(stmt)).one()
     return EnvelopeResponse(
         data={
-            "own_count": own_cnt,
-            "alerts_count": alerts_cnt,
-            "watch_count": watch_cnt,
+            "own_count": row.own_count or 0,
+            "alerts_count": row.alerts_count or 0,
+            "watch_count": row.watch_count or 0,
         }
     )
 
@@ -482,37 +510,41 @@ async def list_watch_items(
     session: AsyncSession = Depends(get_db_session),
     user: User = Depends(verify_api_key),
 ):
-    """List monitored products with latest price information."""
+    """List monitored products with latest price information (batch-fetched, no N+1 queries)."""
     stmt = select(WatchItem).order_by(desc(WatchItem.created_at))
 
     if is_active is not None:
         stmt = stmt.where(WatchItem.is_active == is_active)
 
-    res = await session.execute(stmt)
-    items = res.scalars().all()
+    items = (await session.execute(stmt)).scalars().all()
+    mp_map = {mp.id: mp for mp in (await session.execute(select(Marketplace))).scalars().all()}
 
-    # Load marketplaces
-    mp_res = await session.execute(select(Marketplace))
-    mp_map = {mp.id: mp for mp in mp_res.scalars().all()}
-
-    output = []
+    filtered_items = []
     for it in items:
         mp = mp_map.get(it.marketplace_id)
         if marketplace and mp and mp.slug != marketplace.lower():
             continue
         if search and search.lower() not in it.label.lower():
             continue
+        filtered_items.append((it, mp))
 
-        # Get latest price result
-        latest_res_stmt = (
-            select(ScrapeResult)
-            .where(ScrapeResult.watch_item_id == it.id)
+    latest_map = {}
+    if filtered_items:
+        item_ids = [it.id for it, _ in filtered_items]
+        sr_stmt = (
+            select(ScrapeResult.watch_item_id, ScrapeResult.price_current, ScrapeResult.scraped_at)
+            .where(ScrapeResult.watch_item_id.in_(item_ids))
             .order_by(desc(ScrapeResult.scraped_at))
-            .limit(1)
         )
-        l_res = (await session.execute(latest_res_stmt)).scalars().first()
+        for wid, price_cur, scraped_dt in (await session.execute(sr_stmt)).all():
+            if wid not in latest_map:
+                latest_map[wid] = (price_cur, scraped_dt)
 
-        latest_price = float(l_res.price_current) if l_res else None
+    output = []
+    for it, mp in filtered_items:
+        latest_pair = latest_map.get(it.id)
+        latest_price = float(latest_pair[0]) if latest_pair and latest_pair[0] is not None else None
+        last_scraped_dt = latest_pair[1] if latest_pair else None
         latest_unit_price = None
         if latest_price is not None and it.unit_quantity and it.unit_quantity > 0:
             latest_unit_price = latest_price / float(it.unit_quantity)
@@ -531,7 +563,7 @@ async def list_watch_items(
                 is_active=it.is_active,
                 latest_price=latest_price,
                 latest_price_per_unit=latest_unit_price,
-                last_scraped_at=l_res.scraped_at if l_res else None,
+                last_scraped_at=last_scraped_dt,
                 created_at=it.created_at,
             )
         )
@@ -724,27 +756,49 @@ async def list_scrape_results(
     limit: int = Query(50, ge=1, le=200),
     session: AsyncSession = Depends(get_db_session),
 ):
-    """List historical scrape records with 7-pillar intelligence."""
-    stmt = select(ScrapeResult).order_by(desc(ScrapeResult.scraped_at)).limit(limit)
+    """List historical scrape records with lightweight column projection."""
+    stmt = (
+        select(
+            ScrapeResult.id,
+            ScrapeResult.watch_item_id,
+            ScrapeResult.marketplace_id,
+            ScrapeResult.product_name,
+            ScrapeResult.brand,
+            ScrapeResult.specifications,
+            ScrapeResult.price_current,
+            ScrapeResult.price_original,
+            ScrapeResult.discount_pct,
+            ScrapeResult.units_sold,
+            ScrapeResult.rating,
+            ScrapeResult.review_count,
+            ScrapeResult.store_name,
+            ScrapeResult.store_city,
+            ScrapeResult.store_type,
+            ScrapeResult.product_url,
+            ScrapeResult.is_anomalous,
+            ScrapeResult.anomaly_reason,
+            ScrapeResult.scraped_at,
+        )
+        .order_by(desc(ScrapeResult.scraped_at))
+        .limit(limit)
+    )
 
     if watch_item_id:
         stmt = stmt.where(ScrapeResult.watch_item_id == watch_item_id)
     if is_anomalous is not None:
         stmt = stmt.where(ScrapeResult.is_anomalous == is_anomalous)
 
-    res = await session.execute(stmt)
-    results = res.scalars().all()
-
-    # Load marketplaces
-    mp_res = await session.execute(select(Marketplace))
-    mp_map = {mp.id: mp for mp in mp_res.scalars().all()}
+    rows = (await session.execute(stmt)).all()
+    mp_map = {mp.id: mp for mp in (await session.execute(select(Marketplace))).scalars().all()}
 
     output = []
-    for r in results:
+    for r in rows:
         mp = mp_map.get(r.marketplace_id)
-        unit_qty = r.specifications.get("unit_quantity", 1.0) if r.specifications else 1.0
-        unit_cat = r.specifications.get("unit_category", "PCS") if r.specifications else "PCS"
-        price_per_unit = float(r.price_current) / float(unit_qty) if unit_qty and float(unit_qty) > 0 else float(r.price_current)
+        specs = r.specifications or {}
+        unit_qty = specs.get("unit_quantity", 1.0)
+        unit_cat = specs.get("unit_category", "PCS")
+        price_cur = float(r.price_current)
+        price_per_unit = price_cur / float(unit_qty) if unit_qty and float(unit_qty) > 0 else price_cur
 
         output.append(
             ScrapeResultResponse(
@@ -753,7 +807,7 @@ async def list_scrape_results(
                 marketplace_slug=mp.slug if mp else "unknown",
                 product_name=r.product_name,
                 brand=r.brand,
-                price_current=float(r.price_current),
+                price_current=price_cur,
                 price_original=float(r.price_original) if r.price_original else None,
                 discount_pct=float(r.discount_pct or 0),
                 price_per_unit=price_per_unit,
@@ -925,22 +979,41 @@ class ShopeeQRSessionPayload(BaseModel):
     session_id: Optional[str] = None
 
 
+_SHOPEE_STATUS_CACHE = {"key": None, "data": None}
+
+
+def _file_mtime(path: Path) -> float:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 @app.get("/api/v1/settings/shopee-status", tags=["Settings"])
 async def get_shopee_status():
-    """Check if genuine authenticated Shopee cookies are configured."""
+    """Check if genuine authenticated Shopee cookies are configured (mtime-cached)."""
+    root_dir = Path(__file__).resolve().parent.parent.parent
+    key = (
+        _file_mtime(root_dir / "shopee_cookies.json"),
+        _file_mtime(root_dir / "shopee_storage_state.json"),
+    )
+    if _SHOPEE_STATUS_CACHE["key"] == key and _SHOPEE_STATUS_CACHE["data"] is not None:
+        return EnvelopeResponse(data=_SHOPEE_STATUS_CACHE["data"])
+
     adapter = AdapterFactory.get_adapter("shopee")
     cookies = adapter.get_session_cookies()
     authenticated = is_shopee_cookie_logged_in(cookies)
-    return EnvelopeResponse(
-        data={
-            "configured": authenticated,
-            "has_cookie_file": len(cookies) > 0,
-            "cookie_count": len(cookies),
-            "user_id": cookies.get("SPC_U", ""),
-            "desktop_isolated": is_isolated_desktop(),
-            "keys": list(cookies.keys()),
-        }
-    )
+    data = {
+        "configured": authenticated,
+        "has_cookie_file": len(cookies) > 0,
+        "cookie_count": len(cookies),
+        "user_id": cookies.get("SPC_U", ""),
+        "desktop_isolated": is_isolated_desktop(),
+        "keys": list(cookies.keys()),
+    }
+    _SHOPEE_STATUS_CACHE["key"] = key
+    _SHOPEE_STATUS_CACHE["data"] = data
+    return EnvelopeResponse(data=data)
 
 
 @app.post("/api/v1/settings/shopee-cookie", tags=["Settings"])
@@ -1372,15 +1445,18 @@ async def list_own_products(
     session: AsyncSession = Depends(get_db_session),
     user: User = Depends(verify_api_key),
 ):
-    """List internal products / sales SKUs with mappings count (shared Jalanin Web workspace)."""
-    stmt = select(OwnProduct).order_by(desc(OwnProduct.created_at))
-    res = await session.execute(stmt)
-    products = res.scalars().all()
+    """List internal products / sales SKUs with grouped mappings count (no N+1)."""
+    products = (await session.execute(select(OwnProduct).order_by(desc(OwnProduct.created_at)))).scalars().all()
+    counts_rows = (
+        await session.execute(
+            select(ProductMapping.own_product_id, func.count(ProductMapping.id)).group_by(ProductMapping.own_product_id)
+        )
+    ).all()
+    mapping_counts = {oid: cnt for oid, cnt in counts_rows}
 
     output = []
     for p in products:
-        m_count_stmt = select(func.count(ProductMapping.id)).where(ProductMapping.own_product_id == p.id)
-        m_count = (await session.execute(m_count_stmt)).scalar() or 0
+        m_count = int(mapping_counts.get(p.id, 0))
         qty = float(p.unit_quantity) if p.unit_quantity and float(p.unit_quantity) > 0 else 1.0
         price_per_unit = float(p.target_price) / qty
 
@@ -1833,10 +1909,13 @@ async def get_sales_summary(
     user: User = Depends(verify_api_key),
 ):
     """Aggregate 6 KPI cards (C1), position chart (C2), distribution (C3), movers (C5), and actions."""
-    # 1. Market Scrapes Data
-    stmt = select(ScrapeResult).order_by(desc(ScrapeResult.scraped_at)).limit(100)
-    res = await session.execute(stmt)
-    records = res.scalars().all()
+    # 1. Market Scrapes Data (lightweight columns only)
+    stmt = (
+        select(ScrapeResult.price_current, ScrapeResult.store_name, ScrapeResult.store_city)
+        .order_by(desc(ScrapeResult.scraped_at))
+        .limit(100)
+    )
+    records = (await session.execute(stmt)).all()
 
     # 2. Own Products
     own_stmt = select(OwnProduct).where(OwnProduct.is_active == True)
@@ -2074,12 +2153,27 @@ async def get_analytics_overview(
     watch_count_used = 0
     research_count_used = 0
 
-    # 2. Load Watch Items (ScrapeResult) if included
+    # 2. Load Watch Items (ScrapeResult) if included (column projection avoids large JSON/text blobs)
     if source in ("all", "watch") and (research_run_id in ("all", "none") or source == "watch"):
         mp_res = await session.execute(select(Marketplace))
         mp_map = {mp.id: mp.slug for mp in mp_res.scalars().all()}
-        sr_stmt = select(ScrapeResult).order_by(desc(ScrapeResult.scraped_at)).limit(300)
-        scrapes = (await session.execute(sr_stmt)).scalars().all()
+        sr_stmt = (
+            select(
+                ScrapeResult.scraped_at,
+                ScrapeResult.specifications,
+                ScrapeResult.price_current,
+                ScrapeResult.product_name,
+                ScrapeResult.store_name,
+                ScrapeResult.store_city,
+                ScrapeResult.marketplace_id,
+                ScrapeResult.units_sold,
+                ScrapeResult.rating,
+                ScrapeResult.product_url,
+            )
+            .order_by(desc(ScrapeResult.scraped_at))
+            .limit(300)
+        )
+        scrapes = (await session.execute(sr_stmt)).all()
         for r in scrapes:
             dt = _normalize_dt_naive_utc(r.scraped_at)
             if cutoff and dt and dt < cutoff:
@@ -2112,15 +2206,27 @@ async def get_analytics_overview(
             })
             watch_count_used += 1
 
-    # 3. Load Competitor Research Results (ResearchRunItem) if included
-
+    # 3. Load Competitor Research Results (ResearchRunItem) if included (lightweight projection)
     if source in ("all", "research"):
-        ri_stmt = select(ResearchRunItem).order_by(desc(ResearchRunItem.created_at))
+        ri_stmt = select(
+            ResearchRunItem.run_id,
+            ResearchRunItem.created_at,
+            ResearchRunItem.unit_category,
+            ResearchRunItem.price,
+            ResearchRunItem.unit_price,
+            ResearchRunItem.product_name,
+            ResearchRunItem.store_name,
+            ResearchRunItem.store_city,
+            ResearchRunItem.platform,
+            ResearchRunItem.units_sold,
+            ResearchRunItem.rating,
+            ResearchRunItem.product_url,
+        ).order_by(desc(ResearchRunItem.created_at))
         if target_run_id:
             ri_stmt = ri_stmt.where(ResearchRunItem.run_id == target_run_id).limit(400)
         else:
             ri_stmt = ri_stmt.limit(600)
-        ri_rows = (await session.execute(ri_stmt)).scalars().all()
+        ri_rows = (await session.execute(ri_stmt)).all()
         for it in ri_rows:
             parent_run = run_map.get(it.run_id)
             dt = _normalize_dt_naive_utc(it.created_at or (parent_run.created_at if parent_run else None))
@@ -2406,23 +2512,46 @@ async def list_competitors(
 
     store_data: dict = {}
 
-    # 1. Watch / Scheduled Scrape Results
-    res_stmt = select(ScrapeResult).options(joinedload(ScrapeResult.marketplace)).order_by(desc(ScrapeResult.scraped_at)).limit(400)
-    for r in (await session.execute(res_stmt)).scalars().all():
+    # 1. Watch / Scheduled Scrape Results (column projection skips heavy JSON/text blobs)
+    mp_map = {mp.id: mp.slug for mp in (await session.execute(select(Marketplace))).scalars().all()}
+    res_stmt = (
+        select(
+            ScrapeResult.store_name,
+            ScrapeResult.store_city,
+            ScrapeResult.marketplace_id,
+            ScrapeResult.price_current,
+            ScrapeResult.units_sold,
+            ScrapeResult.rating,
+        )
+        .order_by(desc(ScrapeResult.scraped_at))
+        .limit(400)
+    )
+    for r in (await session.execute(res_stmt)).all():
         _accumulate_competitor_store(
             store_data,
             tracked_map,
             name=r.store_name or "",
             city=r.store_city or "Indonesia",
-            mp_slug=r.marketplace.slug if r.marketplace else "tokopedia",
+            mp_slug=mp_map.get(r.marketplace_id, "tokopedia"),
             price=float(r.price_current or 0),
             sold=int(r.units_sold or 0),
             rating=float(r.rating or 0),
         )
 
-    # 2. Saved Research Runs (Shopee & Tokopedia market discovery)
-    ri_stmt = select(ResearchRunItem).order_by(desc(ResearchRunItem.units_sold), desc(ResearchRunItem.created_at)).limit(600)
-    for it in (await session.execute(ri_stmt)).scalars().all():
+    # 2. Saved Research Runs (lightweight column projection)
+    ri_stmt = (
+        select(
+            ResearchRunItem.store_name,
+            ResearchRunItem.store_city,
+            ResearchRunItem.platform,
+            ResearchRunItem.price,
+            ResearchRunItem.units_sold,
+            ResearchRunItem.rating,
+        )
+        .order_by(desc(ResearchRunItem.units_sold), desc(ResearchRunItem.created_at))
+        .limit(600)
+    )
+    for it in (await session.execute(ri_stmt)).all():
         _accumulate_competitor_store(
             store_data,
             tracked_map,

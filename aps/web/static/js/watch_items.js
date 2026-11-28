@@ -58,27 +58,34 @@ async function loadWatchItems() {
 async function triggerScrape(id) {
   if (!confirm("Jalankan scraper untuk produk ini sekarang?")) return;
   try {
+    if (typeof showApsToast === "function") showApsToast("Menjalankan scraper...", "warning");
     const res = await fetch(`/api/v1/watch-items/${id}/scrape`, { method: "POST" });
     const json = await res.json();
     if (json.status === "success") {
-      alert("Scraping berhasil diselesaikan!");
-      loadWatchItems();
+      if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+      await loadWatchItems();
+      if (typeof showApsToast === "function") showApsToast("Scraping berhasil diselesaikan!");
     } else {
-      alert("Gagal: " + (json.errors ? json.errors.join(", ") : "Error"));
+      const errMsg = json.errors ? json.errors.join(", ") : "Error";
+      if (typeof showApsToast === "function") showApsToast("Gagal: " + errMsg, "error");
     }
   } catch (e) {
-    alert("Error server: " + e.message);
+    if (typeof showApsToast === "function") showApsToast("Error server: " + e.message, "error");
   }
 }
 
 async function deleteWatchItem(id) {
   if (!confirm("Yakin ingin menghapus produk pantauan ini?")) return;
   try {
-    await fetch(`/api/v1/watch-items/${id}`, { method: "DELETE" });
-    loadWatchItems();
-    updateSidebarWatchCount();
+    const res = await fetch(`/api/v1/watch-items/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+      await loadWatchItems();
+      if (typeof updateSidebarBadges === "function") updateSidebarBadges(true);
+      if (typeof showApsToast === "function") showApsToast("Produk pantauan dihapus.");
+    }
   } catch (e) {
-    alert("Gagal menghapus: " + e.message);
+    if (typeof showApsToast === "function") showApsToast("Gagal menghapus: " + e.message, "error");
   }
 }
 

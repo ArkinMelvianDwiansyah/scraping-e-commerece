@@ -73,34 +73,102 @@ function closeShopeeCookieModal() {
   if (m) m.classList.add("hidden");
 }
 
-async function checkShopeeCookieStatus() {
+const APS_CACHE_TTL_MS = 20000;
+
+function showApsToast(message, type = "success") {
+  let container = document.getElementById("aps-toast-container");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "aps-toast-container";
+    container.className = "fixed bottom-5 right-5 z-[95] flex flex-col gap-2 pointer-events-none max-w-sm";
+    document.body.appendChild(container);
+  }
+  const toast = document.createElement("div");
+  const isErr = type === "error";
+  const isWarn = type === "warning";
+  const tone = isErr
+    ? "bg-rose-950 text-white border-rose-700"
+    : (isWarn ? "bg-amber-950 text-white border-amber-700" : "bg-slate-900 text-white border-emerald-500/50");
+  const icon = isErr
+    ? "fa-solid fa-circle-exclamation text-rose-400"
+    : (isWarn ? "fa-solid fa-triangle-exclamation text-amber-400" : "fa-solid fa-circle-check text-emerald-400");
+  toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center space-x-2.5 transition-all duration-200 opacity-0 translate-y-2 ${tone}`;
+  toast.innerHTML = `<i class="${icon} shrink-0"></i><span>${escapeHtml(message)}</span>`;
+  container.appendChild(toast);
+  requestAnimationFrame(() => {
+    toast.classList.remove("opacity-0", "translate-y-2");
+  });
+  setTimeout(() => {
+    toast.classList.add("opacity-0", "translate-y-2");
+    setTimeout(() => toast.remove(), 220);
+  }, 2600);
+}
+
+function invalidateApsUiCache() {
   try {
+    sessionStorage.removeItem("aps_cache_badges");
+    sessionStorage.removeItem("aps_cache_shopee");
+  } catch (e) {}
+}
+
+function _readUiCache(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - (parsed.ts || 0) < APS_CACHE_TTL_MS) return parsed.data;
+  } catch (e) {}
+  return null;
+}
+
+function _writeUiCache(key, data) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+  } catch (e) {}
+}
+
+function _applyShopeeStatusUI(data) {
+  const cfg = data && data.configured;
+  const badge = document.getElementById("badge-shopee-status");
+  const pills = [
+    document.getElementById("pill-shopee-status"),
+    document.getElementById("pill-shopee-comparator")
+  ].filter(Boolean);
+  if (cfg) {
+    if (badge) {
+      badge.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-100 text-emerald-800";
+      badge.innerText = "Aktif (" + data.cookie_count + ")";
+    }
+    pills.forEach(pill => {
+      pill.className = "inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px]";
+      pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> Shopee (Live)';
+    });
+  } else {
+    if (badge) {
+      badge.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800";
+      badge.innerText = "Belum Login";
+    }
+    pills.forEach(pill => {
+      pill.className = "inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px]";
+      pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span> Shopee (Standby)';
+    });
+  }
+}
+
+async function checkShopeeCookieStatus(forceRefresh = false) {
+  try {
+    if (!forceRefresh) {
+      const cached = _readUiCache("aps_cache_shopee");
+      if (cached) {
+        _applyShopeeStatusUI(cached);
+        return;
+      }
+    }
     const res = await fetch("/api/v1/settings/shopee-status");
     const json = await res.json();
-    const cfg = json.data && json.data.configured;
-    const badge = document.getElementById("badge-shopee-status");
-    const pills = [
-      document.getElementById("pill-shopee-status"),
-      document.getElementById("pill-shopee-comparator")
-    ].filter(Boolean);
-    if (cfg) {
-      if (badge) {
-        badge.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-100 text-emerald-800";
-        badge.innerText = "Aktif (" + json.data.cookie_count + ")";
-      }
-      pills.forEach(pill => {
-        pill.className = "inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px]";
-        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span> Shopee (Live)';
-      });
-    } else {
-      if (badge) {
-        badge.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800";
-        badge.innerText = "Belum Login";
-      }
-      pills.forEach(pill => {
-        pill.className = "inline-flex items-center px-2.5 py-1 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px]";
-        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span> Shopee (Standby)';
-      });
+    if (json && json.data) {
+      _writeUiCache("aps_cache_shopee", json.data);
+      _applyShopeeStatusUI(json.data);
     }
   } catch (e) {}
 }
@@ -168,7 +236,7 @@ async function startInAppShopeeQR() {
           clearInterval(shopeeQRPollTimer);
           shopeeQRPollTimer = null;
           activeShopeeQRSessionId = null;
-          checkShopeeCookieStatus();
+          checkShopeeCookieStatus(true);
           const chkShopee = document.getElementById("chk-shopee");
           if (chkShopee) chkShopee.checked = true;
           setTimeout(() => {
@@ -219,7 +287,7 @@ async function startDesktopShopeeLogin() {
     }
     if (json.status === "success") {
       _renderQRState({ status: "success", message: "✅ Akun Shopee berhasil terhubung dari browser desktop!" });
-      checkShopeeCookieStatus();
+      checkShopeeCookieStatus(true);
       const chkShopee = document.getElementById("chk-shopee");
       if (chkShopee) chkShopee.checked = true;
       setTimeout(() => closeShopeeCookieModal(), 1200);
@@ -253,13 +321,13 @@ async function submitShopeeCookie(e) {
     });
     const json = await res.json();
     if (json.status === "success") {
-      alert("Cookie Shopee berhasil disimpan! Scraping Shopee kini aktif.");
+      showApsToast("Cookie Shopee berhasil disimpan! Scraping Shopee kini aktif.");
       closeShopeeCookieModal();
-      checkShopeeCookieStatus();
+      checkShopeeCookieStatus(true);
       const chkShopee = document.getElementById("chk-shopee");
       if (chkShopee) chkShopee.checked = true;
     } else {
-      alert("Gagal: " + (json.errors ? json.errors.join(", ") : "Format cookie tidak dikenali."));
+      showApsToast("Gagal: " + (json.errors ? json.errors.join(", ") : "Format cookie tidak dikenali."), "error");
     }
   } catch (err) {
     alert("Error server: " + err.message);
@@ -575,12 +643,12 @@ async function submitAddWatchItem(e) {
     if (json.status === "success") {
       closeAddModal();
       document.getElementById("add-watch-item-form").reset();
-      // If on watch-items or dashboard, refresh
+      invalidateApsUiCache();
       if (typeof loadWatchItems === "function") loadWatchItems();
-      updateSidebarWatchCount();
-      alert("Produk pantauan berhasil ditambahkan!");
+      updateSidebarBadges(true);
+      showApsToast("Produk pantauan berhasil ditambahkan!");
     } else {
-      alert("Gagal menambahkan: " + (json.errors ? json.errors.join(", ") : (json.detail ? json.detail.message : "Error")));
+      showApsToast("Gagal menambahkan: " + (json.errors ? json.errors.join(", ") : (json.detail ? json.detail.message : "Error")), "error");
     }
   } catch (err) {
     alert("Gagal menyimpan: " + err.message);
@@ -619,64 +687,68 @@ async function addResultToWatchItems(url, marketplace, label) {
     });
     const json = await res.json();
     if (json.status === "success") {
-      alert("Produk berhasil ditambahkan ke Produk Pantauan Rutin!");
+      showApsToast("Produk berhasil ditambahkan ke Pantauan Rutin!");
+      invalidateApsUiCache();
       if (typeof updateSidebarBadges === "function") {
-        updateSidebarBadges();
+        updateSidebarBadges(true);
       }
     } else {
       const errMsg = json.errors ? json.errors.join(", ") : (json.detail ? json.detail.message : "Item sudah ada di pantauan");
-      alert("Gagal menambahkan: " + errMsg);
+      showApsToast("Gagal menambahkan: " + errMsg, "error");
     }
   } catch (err) {
-    alert("Error server: " + err.message);
+    showApsToast("Error server: " + err.message, "error");
   }
 }
 
-// Update Sidebar & Header Badges Live
-async function updateSidebarBadges() {
+function _applySidebarBadgesUI(d) {
+  const bOwn = document.getElementById("badge-own-count");
+  if (bOwn && d.own_count !== undefined) bOwn.innerText = d.own_count;
+
+  const bAlerts = document.getElementById("badge-alerts-count");
+  if (bAlerts) {
+    if (d.alerts_count > 0) {
+      bAlerts.innerText = d.alerts_count;
+      bAlerts.className = "px-1.5 py-0.2 rounded-md bg-rose-50 text-[10px] font-bold text-rose-600";
+    } else {
+      bAlerts.innerText = "0";
+      bAlerts.className = "px-1.5 py-0.2 rounded-md bg-slate-100 text-[10px] font-medium text-slate-500";
+    }
+  }
+
+  const hDot = document.getElementById("header-alert-indicator");
+  if (hDot) {
+    if (d.alerts_count > 0) hDot.classList.remove("hidden");
+    else hDot.classList.add("hidden");
+  }
+
+  const bWatch = document.getElementById("badge-watch-count");
+  if (bWatch && d.watch_count !== undefined) bWatch.innerText = d.watch_count;
+}
+
+// Update Sidebar & Header Badges Live (with 20s sessionStorage cache for fast page switches)
+async function updateSidebarBadges(forceRefresh = false) {
   try {
+    if (!forceRefresh) {
+      const cached = _readUiCache("aps_cache_badges");
+      if (cached) {
+        _applySidebarBadgesUI(cached);
+        return;
+      }
+    }
     const res = await fetch("/api/v1/system/badges");
     const json = await res.json();
     const d = json.data || {};
-    
-    // 1. Own Products Count
-    const bOwn = document.getElementById("badge-own-count");
-    if (bOwn && d.own_count !== undefined) bOwn.innerText = d.own_count;
-
-    // 2. Unresolved Alerts Count
-    const bAlerts = document.getElementById("badge-alerts-count");
-    if (bAlerts) {
-      if (d.alerts_count > 0) {
-        bAlerts.innerText = d.alerts_count;
-        bAlerts.className = "px-1.5 py-0.2 rounded-md bg-rose-50 text-[10px] font-bold text-rose-600";
-      } else {
-        bAlerts.innerText = "0";
-        bAlerts.className = "px-1.5 py-0.2 rounded-md bg-slate-100 text-[10px] font-medium text-slate-500";
-      }
-    }
-
-    // 3. Header Alert Red Dot
-    const hDot = document.getElementById("header-alert-indicator");
-    if (hDot) {
-      if (d.alerts_count > 0) {
-        hDot.classList.remove("hidden");
-      } else {
-        hDot.classList.add("hidden");
-      }
-    }
-
-    // 4. Watch Items Count
-    const bWatch = document.getElementById("badge-watch-count");
-    if (bWatch && d.watch_count !== undefined) bWatch.innerText = d.watch_count;
-
+    _writeUiCache("aps_cache_badges", d);
+    _applySidebarBadgesUI(d);
   } catch (e) {
     console.error("Failed to update sidebar badges:", e);
   }
 }
 
 // Legacy alias for compatibility
-async function updateSidebarWatchCount() {
-  return updateSidebarBadges();
+async function updateSidebarWatchCount(forceRefresh = false) {
+  return updateSidebarBadges(forceRefresh);
 }
 
 // Filter Sidebar Menu

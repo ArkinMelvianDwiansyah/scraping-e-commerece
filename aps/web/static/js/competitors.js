@@ -108,6 +108,17 @@ function filterCompetitorTable() {
 }
 
 async function toggleStar(name, city, mpSlug = "tokopedia") {
+  const idx = allCompetitors.findIndex(s => s.store_name === name);
+  const prevVal = idx >= 0 ? allCompetitors[idx].is_starred : null;
+
+  // Optimistic instant UI update (avoids re-fetching & rebuilding full list synchronously)
+  if (idx >= 0) {
+    allCompetitors[idx].is_starred = !prevVal;
+    const starredEl = document.getElementById("stat-starred-stores");
+    if (starredEl) starredEl.innerText = allCompetitors.filter(s => s.is_starred).length;
+    filterCompetitorTable();
+  }
+
   try {
     const res = await fetch("/api/v1/competitors/toggle-star", {
       method: "POST",
@@ -115,11 +126,22 @@ async function toggleStar(name, city, mpSlug = "tokopedia") {
       body: JSON.stringify({ store_name: name, store_city: city, marketplace_slug: mpSlug || "tokopedia" })
     });
     const json = await res.json();
-    if (res.ok) {
-      loadCompetitors();
+    if (!res.ok) {
+      throw new Error((json.errors && json.errors.join(", ")) || "Gagal memperbarui");
     }
+    if (typeof showApsToast === "function" && json.data && json.data.message) {
+      showApsToast(json.data.message);
+    }
+    if (idx < 0) loadCompetitors();
   } catch (e) {
-    alert("Gagal memperbarui status bintang: " + e.message);
+    if (idx >= 0 && prevVal !== null) {
+      allCompetitors[idx].is_starred = prevVal;
+      const starredEl = document.getElementById("stat-starred-stores");
+      if (starredEl) starredEl.innerText = allCompetitors.filter(s => s.is_starred).length;
+      filterCompetitorTable();
+    }
+    if (typeof showApsToast === "function") showApsToast("Gagal memperbarui bintang: " + e.message, "error");
+    else alert("Gagal memperbarui status bintang: " + e.message);
   }
 }
 

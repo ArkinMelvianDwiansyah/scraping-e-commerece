@@ -133,29 +133,67 @@ function renderAlertList() {
   }).join("");
 }
 
+function _syncAlertCountersUI() {
+  const critCount = allAlerts.filter(a => a.severity === "CRITICAL" && !a.is_acknowledged).length;
+  const warnCount = allAlerts.filter(a => a.severity === "WARNING" && !a.is_acknowledged).length;
+  const ackCount = allAlerts.filter(a => a.is_acknowledged).length;
+  const unreadTotal = critCount + warnCount;
+
+  const critEl = document.getElementById("stat-critical-count");
+  if (critEl) critEl.innerText = critCount;
+  const warnEl = document.getElementById("stat-warning-count");
+  if (warnEl) warnEl.innerText = warnCount;
+  const ackEl = document.getElementById("stat-ack-count");
+  if (ackEl) ackEl.innerText = ackCount;
+
+  const headerDot = document.getElementById("header-alert-indicator");
+  if (headerDot) {
+    if (unreadTotal > 0) headerDot.classList.remove("hidden");
+    else headerDot.classList.add("hidden");
+  }
+  const bAlerts = document.getElementById("badge-alerts-count");
+  if (bAlerts) bAlerts.innerText = unreadTotal;
+  if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+}
+
 async function acknowledgeAlert(id) {
+  const target = allAlerts.find(a => a.id === id);
+  const prevAck = target ? target.is_acknowledged : false;
+  if (target) {
+    target.is_acknowledged = true;
+    _syncAlertCountersUI();
+    renderAlertList();
+  }
   try {
     const res = await fetch(`/api/v1/alerts/${id}/ack`, { method: "PATCH" });
-    if (res.ok) {
-      loadAlerts();
-    }
+    if (!res.ok) throw new Error("Server error");
+    if (typeof showApsToast === "function") showApsToast("Alert ditandai selesai.");
   } catch (e) {
-    alert("Gagal menandai alert: " + e.message);
+    if (target) {
+      target.is_acknowledged = prevAck;
+      _syncAlertCountersUI();
+      renderAlertList();
+    }
+    if (typeof showApsToast === "function") showApsToast("Gagal menandai alert: " + e.message, "error");
+    else alert("Gagal menandai alert: " + e.message);
   }
 }
 
 async function deleteAlert(id) {
+  const prevList = [...allAlerts];
+  allAlerts = allAlerts.filter(a => a.id !== id);
+  _syncAlertCountersUI();
+  renderAlertList();
   try {
     const res = await fetch(`/api/v1/alerts/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      const card = document.getElementById(`alert-card-${id}`);
-      if (card) {
-        card.style.opacity = '0';
-        setTimeout(loadAlerts, 250);
-      }
-    }
+    if (!res.ok) throw new Error("Server error");
+    if (typeof showApsToast === "function") showApsToast("Alert dihapus.");
   } catch (e) {
-    alert("Gagal menghapus alert: " + e.message);
+    allAlerts = prevList;
+    _syncAlertCountersUI();
+    renderAlertList();
+    if (typeof showApsToast === "function") showApsToast("Gagal menghapus alert: " + e.message, "error");
+    else alert("Gagal menghapus alert: " + e.message);
   }
 }
 
@@ -169,10 +207,13 @@ async function triggerAlertEvaluation() {
   try {
     const res = await fetch("/api/v1/alerts/evaluate", { method: "POST" });
     const json = await res.json();
-    alert(json.data?.message || "Evaluasi alert selesai.");
-    loadAlerts();
+    if (typeof invalidateApsUiCache === "function") invalidateApsUiCache();
+    if (typeof showApsToast === "function") showApsToast(json.data?.message || "Evaluasi alert selesai.");
+    await loadAlerts();
+    if (typeof updateSidebarBadges === "function") updateSidebarBadges(true);
   } catch (e) {
-    alert("Gagal mengevaluasi alert: " + e.message);
+    if (typeof showApsToast === "function") showApsToast("Gagal mengevaluasi alert: " + e.message, "error");
+    else alert("Gagal mengevaluasi alert: " + e.message);
   } finally {
     if (btn) {
       btn.innerHTML = `<i class="fa-solid fa-bolt mr-1.5"></i> Evaluasi Alert Sekarang`;

@@ -1,5 +1,6 @@
 """Database connection management and initialization helper."""
 import hashlib
+import os
 from typing import AsyncGenerator
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import NullPool
@@ -9,14 +10,22 @@ from aps.config.settings import settings
 from aps.database.models import Base, Role, User, ApiKey, Marketplace, UserSession  # noqa: F401
 from aps.database.security import hash_password
 
-# Create async engine with NullPool to prevent closed-loop socket errors across async tasks/tests
-engine = create_async_engine(
-    settings.database_url,
-    echo=False,
-    future=True,
-    pool_pre_ping=True,
-    poolclass=NullPool,
-)
+# Use NullPool only for SQLite / pytest to avoid closed-loop errors across test loops;
+# use persistent QueuePool for MySQL/PostgreSQL so web requests reuse warm connections.
+_use_null_pool = settings.database_url.startswith("sqlite") or bool(os.environ.get("PYTEST_CURRENT_TEST"))
+_engine_kwargs = {
+    "echo": False,
+    "future": True,
+    "pool_pre_ping": True,
+}
+if _use_null_pool:
+    _engine_kwargs["poolclass"] = NullPool
+else:
+    _engine_kwargs["pool_size"] = 10
+    _engine_kwargs["max_overflow"] = 20
+    _engine_kwargs["pool_recycle"] = 1800
+
+engine = create_async_engine(settings.database_url, **_engine_kwargs)
 
 async_session_maker = async_sessionmaker(
     engine,
